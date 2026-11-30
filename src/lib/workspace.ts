@@ -14,6 +14,7 @@ export type WorkspaceModule = {
 export type WorkspaceModuleAccess = {
   modules: WorkspaceModule[];
   enabledModuleCodes: string[];
+  moduleLookupFailed: boolean;
 };
 
 function getModulePresentation(moduleCode: string) {
@@ -51,9 +52,15 @@ export async function getWorkspaceModuleAccess(
     .order("module_code");
 
   if (modulesError) {
-    console.error("Unable to load workspace modules.", {
-      code: modulesError.code,
-    });
+    console.error("Unable to load workspace modules.", modulesError.code);
+    if (appUser.role_code === "user") {
+      return {
+        modules: [],
+        enabledModuleCodes: [],
+        moduleLookupFailed: true,
+      };
+    }
+
     throw new Error("Unable to load workspace modules.");
   }
 
@@ -77,6 +84,7 @@ export async function getWorkspaceModuleAccess(
     return {
       modules,
       enabledModuleCodes: modules.map(({ moduleCode }) => moduleCode),
+      moduleLookupFailed: false,
     };
   }
 
@@ -87,14 +95,20 @@ export async function getWorkspaceModuleAccess(
     .eq("is_deleted", false);
 
   if (userModulesError) {
-    console.error("Unable to load the user's enabled modules.", {
-      code: userModulesError.code,
-    });
-    throw new Error("Unable to load the user's enabled modules.");
+    console.error(
+      "Unable to load the user's enabled modules.",
+      userModulesError.code,
+    );
+    return {
+      modules,
+      enabledModuleCodes: [],
+      moduleLookupFailed: true,
+    };
   }
 
   return {
     modules,
     enabledModuleCodes: userModules.map(({ module_code }) => module_code),
+    moduleLookupFailed: false,
   };
 }

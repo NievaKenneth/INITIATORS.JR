@@ -64,63 +64,81 @@ async function UserDashboardContent() {
               Choose a module to continue your work.
             </p>
           </header>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {moduleAccess.modules.map((module) => {
-              const isEnabled = moduleAccess.enabledModuleCodes.includes(
-                module.moduleCode,
-              );
-              const cardClass = `flex min-h-[174px] flex-col items-start rounded-[10px] border border-hope-border p-5 text-left text-hope-ink shadow-[0_2px_10px_rgb(20_45_39_/_5%)] ${
-                isEnabled
-                  ? "bg-white transition-[border-color,transform] hover:-translate-y-0.5 hover:border-hope-green-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hope-green-2"
-                  : "cursor-not-allowed bg-hope-ivory"
-              }`;
-              const description = isEnabled
-                ? module.summary
-                : "Access has not been granted.";
-              const card = (
-                <>
-                  <span
-                    className={`mb-4 grid size-10 place-items-center rounded-[6px] text-xs font-bold ${
-                      isEnabled
-                        ? "bg-hope-sage text-hope-forest"
-                        : "bg-hope-border text-hope-ink"
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {module.glyph}
-                  </span>
-                  <strong
-                    className={`text-[15px] font-semibold ${
-                      isEnabled ? "text-hope-forest" : "text-hope-ink"
-                    }`}
-                  >
-                    {module.moduleName}
-                  </strong>
-                  <span className="mt-1.5 text-xs leading-[1.45] text-hope-ink/75">
-                    {description}
-                  </span>
-                </>
-              );
+          {moduleAccess.moduleLookupFailed ? (
+            <p
+              className="rounded-[10px] border border-hope-border bg-white p-5 text-sm leading-6 text-hope-ink/80 shadow-[0_2px_10px_rgb(20_45_39_/_5%)]"
+              role="status"
+            >
+              Your modules could not be loaded right now. Please try again
+              later or contact an administrator.
+            </p>
+          ) : moduleAccess.enabledModuleCodes.length === 0 ? (
+            <p
+              className="rounded-[10px] border border-hope-border bg-hope-sage p-5 text-sm leading-6 text-hope-forest"
+              role="status"
+            >
+              No modules have been assigned to you yet. Contact an
+              administrator.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {moduleAccess.modules.map((module) => {
+                const isEnabled = moduleAccess.enabledModuleCodes.includes(
+                  module.moduleCode,
+                );
+                const cardClass = `flex min-h-[174px] flex-col items-start rounded-[10px] border border-hope-border p-5 text-left text-hope-ink shadow-[0_2px_10px_rgb(20_45_39_/_5%)] ${
+                  isEnabled
+                    ? "bg-white transition-[border-color,transform] hover:-translate-y-0.5 hover:border-hope-green-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hope-green-2"
+                    : "cursor-not-allowed bg-hope-ivory"
+                }`;
+                const description = isEnabled
+                  ? module.summary
+                  : "Access has not been granted.";
+                const card = (
+                  <>
+                    <span
+                      className={`mb-4 grid size-10 place-items-center rounded-[6px] text-xs font-bold ${
+                        isEnabled
+                          ? "bg-hope-sage text-hope-forest"
+                          : "bg-hope-border text-hope-ink"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {module.glyph}
+                    </span>
+                    <strong
+                      className={`text-[15px] font-semibold ${
+                        isEnabled ? "text-hope-forest" : "text-hope-ink"
+                      }`}
+                    >
+                      {module.moduleName}
+                    </strong>
+                    <span className="mt-1.5 text-xs leading-[1.45] text-hope-ink/75">
+                      {description}
+                    </span>
+                  </>
+                );
 
-              return isEnabled ? (
-                <Link
-                  className={`${cardClass} no-underline`}
-                  href={`/modules/${encodeURIComponent(module.moduleCode)}`}
-                  key={module.moduleCode}
-                >
-                  {card}
-                </Link>
-              ) : (
-                <div
-                  className={cardClass}
-                  key={module.moduleCode}
-                  aria-disabled="true"
-                >
-                  {card}
-                </div>
-              );
-            })}
-          </div>
+                return isEnabled ? (
+                  <Link
+                    className={`${cardClass} no-underline`}
+                    href={`/modules/${encodeURIComponent(module.moduleCode)}`}
+                    key={module.moduleCode}
+                  >
+                    {card}
+                  </Link>
+                ) : (
+                  <div
+                    className={cardClass}
+                    key={module.moduleCode}
+                    aria-disabled="true"
+                  >
+                    {card}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       </main>
     </AppShell>

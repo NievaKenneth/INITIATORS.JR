@@ -44,6 +44,13 @@ async function ModulePageContent({ params }: ModulePageProps) {
 
   const { moduleCode } = await params;
   const moduleAccess = await getWorkspaceModuleAccess(appUser);
+  if (
+    appUser.role_code === "user" &&
+    moduleAccess.moduleLookupFailed
+  ) {
+    redirect("/user-dashboard");
+  }
+
   const workspaceModule = moduleAccess.modules.find(
     (item) => item.moduleCode === moduleCode,
   );

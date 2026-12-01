@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { AppUser } from "@/lib/supabase/profile";
-import type { WorkspaceModuleAccess } from "@/lib/workspace";
+import {
+  getWorkspaceModuleHref,
+  type WorkspaceModuleAccess,
+} from "@/lib/workspace";
 
 export default function WorkspaceDashboard({
   appUser,
@@ -50,7 +53,7 @@ export default function WorkspaceDashboard({
             {modules.map((module) => (
               <Link
                 className="group flex min-h-[174px] flex-col items-start rounded-[10px] border border-hope-border bg-white p-5 text-left text-hope-ink no-underline shadow-[0_2px_10px_rgb(20_45_39_/_5%)] transition-[border-color,transform] hover:-translate-y-0.5 hover:border-hope-green-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hope-green-2"
-                href={`/modules/${encodeURIComponent(module.moduleCode)}`}
+                href={getWorkspaceModuleHref(module.moduleCode)}
                 key={module.moduleCode}
               >
                 <span

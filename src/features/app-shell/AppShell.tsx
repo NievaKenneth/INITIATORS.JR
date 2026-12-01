@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { AppUser } from "@/lib/supabase/profile";
-import type { WorkspaceModuleAccess } from "@/lib/workspace";
+import {
+  getWorkspaceModuleHref,
+  type WorkspaceModuleAccess,
+} from "@/lib/workspace";
 import AppShellFrame from "./AppShellFrame";
 
 const roleNames: Record<string, string> = {
@@ -75,7 +78,7 @@ export default function AppShell({
           Modules
         </p>
         {visibleModules.map((module) => {
-          const href = `/modules/${encodeURIComponent(module.moduleCode)}`;
+          const href = getWorkspaceModuleHref(module.moduleCode);
           const isCurrent = currentPath === href;
           return (
             <Link
@@ -150,8 +153,7 @@ export default function AppShell({
               ? "System Settings"
               : (moduleAccess.modules.find(
                   (module) =>
-                    `/modules/${encodeURIComponent(module.moduleCode)}` ===
-                    currentPath,
+                    getWorkspaceModuleHref(module.moduleCode) === currentPath,
                 )?.moduleName ?? "Main page")
       }
     >

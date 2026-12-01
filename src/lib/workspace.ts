@@ -17,6 +17,14 @@ export type WorkspaceModuleAccess = {
   moduleLookupFailed: boolean;
 };
 
+export function getWorkspaceModuleHref(moduleCode: string) {
+  if (moduleCode === "customers" || moduleCode === "customer") {
+    return "/customer";
+  }
+
+  return `/modules/${encodeURIComponent(moduleCode)}`;
+}
+
 function getModulePresentation(moduleCode: string) {
   switch (moduleCode) {
     case "customers":

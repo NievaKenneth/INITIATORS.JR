@@ -3,7 +3,10 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
-import { getWorkspaceModuleAccess } from "@/lib/workspace";
+import {
+  getWorkspaceModuleAccess,
+  getWorkspaceModuleHref,
+} from "@/lib/workspace";
 import AppShell from "@/features/app-shell/AppShell";
 
 export default function UserDashboardPage() {
@@ -122,7 +125,7 @@ async function UserDashboardContent() {
                 return isEnabled ? (
                   <Link
                     className={`${cardClass} no-underline`}
-                    href={`/modules/${encodeURIComponent(module.moduleCode)}`}
+                    href={getWorkspaceModuleHref(module.moduleCode)}
                     key={module.moduleCode}
                   >
                     {card}

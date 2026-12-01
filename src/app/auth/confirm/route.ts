@@ -1,41 +1,120 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { getSupabaseConfig } from "@/lib/supabase/env";
 
 type ConfirmationType = "email" | "recovery" | "invite";
-type ConfirmationPath = "/login" | "/reset-password" | "/set-password";
+type ConfirmationPath = "/login" | "/reset-password";
+type ConfirmationCredential =
+  | { tokenHash: string; code?: never }
+  | { code: string; tokenHash?: never };
+type ResponseCookieWriter = (response: NextResponse) => void;
 
-function isConfirmationType(
-  value: FormDataEntryValue | string | null,
-): value is ConfirmationType {
+function isConfirmationType(value: unknown): value is ConfirmationType {
   return value === "email" || value === "recovery" || value === "invite";
 }
 
-function isConfirmationPath(
-  value: FormDataEntryValue | string | null,
-): value is ConfirmationPath {
+function isConfirmationPath(value: unknown): value is ConfirmationPath {
   return (
     value === "/login" ||
-    value === "/reset-password" ||
-    value === "/set-password"
+    value === "/reset-password"
   );
 }
 
-function redirectTo(requestUrl: URL, path: string, status: 303 | 307 = 307) {
+function redirectTo(
+  requestUrl: URL,
+  path: string,
+  status: 303 | 307 = 307,
+  cookieWriters: ResponseCookieWriter[] = [],
+) {
   const response = NextResponse.redirect(new URL(path, requestUrl), status);
+  cookieWriters.forEach((writeCookie) => writeCookie(response));
   response.headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
   return response;
 }
 
-function failurePath(type: ConfirmationType) {
-  return type === "recovery"
-    ? "/reset-password?error=invalid"
-    : "/login?error=invalid_link";
+function failurePath() {
+  return "/reset-password?error=invalid";
 }
 
-function invalidTypePath(next: string | null) {
-  return next === "/reset-password"
-    ? "/reset-password?error=invalid"
-    : "/login?error=invalid_link";
+function getErrorCodeOrName(error: unknown) {
+  if (typeof error !== "object" || error === null) {
+    return "unknown";
+  }
+
+  if ("code" in error && typeof error.code === "string" && error.code) {
+    return error.code;
+  }
+
+  if ("name" in error && typeof error.name === "string" && error.name) {
+    return error.name;
+  }
+
+  return "unknown";
+}
+
+function logConfirmationFailure(codeOrName: string) {
+  console.error("Supabase confirmation failed.", codeOrName);
+}
+
+function getConfirmationCredential(
+  tokenHash: unknown,
+  code: unknown,
+): ConfirmationCredential | null {
+  const hasTokenHash = typeof tokenHash === "string" && tokenHash.trim();
+  const hasCode = typeof code === "string" && code.trim();
+
+  if (hasTokenHash && !hasCode && typeof tokenHash === "string") {
+    return { tokenHash };
+  }
+
+  if (hasCode && !hasTokenHash && typeof code === "string") {
+    return { code };
+  }
+
+  return null;
+}
+
+function resolveConfirmationType(
+  requestedType: unknown,
+  credential: ConfirmationCredential,
+  next: ConfirmationPath,
+): ConfirmationType | null {
+  if (isConfirmationType(requestedType)) {
+    return requestedType;
+  }
+
+  if (
+    requestedType === null &&
+    "code" in credential
+  ) {
+    return next === "/reset-password" ? "recovery" : "email";
+  }
+
+  return null;
+}
+
+async function createConfirmationClient(
+  cookieWriters: ResponseCookieWriter[],
+) {
+  const { url, anonKey } = getSupabaseConfig();
+  const cookieStore = await cookies();
+
+  return createServerClient(url, anonKey, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value, options }) => {
+          cookieStore.set(name, value, options);
+          cookieWriters.push((response) => {
+            response.cookies.set(name, value, options);
+          });
+        });
+      },
+    },
+  });
 }
 
 function escapeHtml(value: string) {
@@ -56,10 +135,14 @@ function escapeHtml(value: string) {
 }
 
 function confirmationPage(
-  tokenHash: string,
+  credential: ConfirmationCredential,
   type: ConfirmationType,
   next: ConfirmationPath,
 ) {
+  const credentialInput =
+    typeof credential.tokenHash === "string"
+      ? `<input type="hidden" name="token_hash" value="${escapeHtml(credential.tokenHash)}">`
+      : `<input type="hidden" name="code" value="${escapeHtml(credential.code)}">`;
   const response = new NextResponse(
     `<!doctype html>
 <html lang="en">
@@ -106,7 +189,7 @@ function confirmationPage(
         <h1 id="confirm-title">Confirm your link</h1>
         <p class="message">Continue to confirm your link.</p>
         <form action="/auth/confirm" method="post">
-          <input type="hidden" name="token_hash" value="${escapeHtml(tokenHash)}">
+          ${credentialInput}
           <input type="hidden" name="type" value="${type}">
           <input type="hidden" name="next" value="${next}">
           <button type="submit">Continue</button>
@@ -129,22 +212,27 @@ function confirmationPage(
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const tokenHash = requestUrl.searchParams.get("token_hash");
+  const code = requestUrl.searchParams.get("code");
   const requestedType = requestUrl.searchParams.get("type");
   const requestedNext = requestUrl.searchParams.get("next");
 
-  if (!isConfirmationType(requestedType)) {
-    return redirectTo(requestUrl, invalidTypePath(requestedNext));
+  const credential = getConfirmationCredential(tokenHash, code);
+  if (!credential || !isConfirmationPath(requestedNext)) {
+    logConfirmationFailure("invalid_request");
+    return redirectTo(requestUrl, failurePath());
   }
 
-  if (
-    !tokenHash ||
-    !tokenHash.trim() ||
-    !isConfirmationPath(requestedNext)
-  ) {
-    return redirectTo(requestUrl, failurePath(requestedType));
+  const type = resolveConfirmationType(
+    requestedType,
+    credential,
+    requestedNext,
+  );
+  if (!type) {
+    logConfirmationFailure("invalid_request");
+    return redirectTo(requestUrl, failurePath());
   }
 
-  return confirmationPage(tokenHash, requestedType, requestedNext);
+  return confirmationPage(credential, type, requestedNext);
 }
 
 export async function POST(request: Request) {
@@ -154,54 +242,86 @@ export async function POST(request: Request) {
   try {
     formData = await request.formData();
   } catch {
-    return redirectTo(requestUrl, "/login?error=invalid_link", 303);
+    logConfirmationFailure("invalid_request");
+    return redirectTo(requestUrl, failurePath(), 303);
   }
 
   const tokenHash = formData.get("token_hash");
+  const code = formData.get("code");
   const requestedType = formData.get("type");
   const requestedNext = formData.get("next");
 
-  if (!isConfirmationType(requestedType)) {
-    const safeNext =
-      typeof requestedNext === "string" ? requestedNext : null;
-    return redirectTo(requestUrl, invalidTypePath(safeNext), 303);
+  const credential = getConfirmationCredential(tokenHash, code);
+  if (!credential || !isConfirmationPath(requestedNext)) {
+    logConfirmationFailure("invalid_request");
+    return redirectTo(requestUrl, failurePath(), 303);
   }
 
-  if (
-    typeof tokenHash !== "string" ||
-    !tokenHash.trim() ||
-    !isConfirmationPath(requestedNext)
-  ) {
-    return redirectTo(requestUrl, failurePath(requestedType), 303);
+  const type = resolveConfirmationType(
+    requestedType,
+    credential,
+    requestedNext,
+  );
+  if (!type) {
+    logConfirmationFailure("invalid_request");
+    return redirectTo(requestUrl, failurePath(), 303);
   }
 
-  const type = requestedType;
-  const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({
-    type,
-    token_hash: tokenHash,
-  });
+  const cookieWriters: ResponseCookieWriter[] = [];
 
-  if (error) {
-    return redirectTo(requestUrl, failurePath(type), 303);
-  }
+  try {
+    const supabase = await createConfirmationClient(cookieWriters);
+    const { error } =
+      typeof credential.code === "string"
+        ? await supabase.auth.exchangeCodeForSession(credential.code)
+        : await supabase.auth.verifyOtp({
+            type,
+            token_hash: credential.tokenHash,
+          });
 
-  if (type === "email") {
-    const { error: signOutError } = await supabase.auth.signOut();
-    if (signOutError) {
-      console.error(
-        "Unable to clear the confirmed signup session.",
-        signOutError.code ?? "unknown",
+    if (error) {
+      logConfirmationFailure(getErrorCodeOrName(error));
+      return redirectTo(
+        requestUrl,
+        failurePath(),
+        303,
+        cookieWriters,
       );
-      return redirectTo(requestUrl, failurePath(type), 303);
     }
 
-    return redirectTo(requestUrl, "/login?confirmed=1", 303);
-  }
+    if (type === "email") {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) {
+        logConfirmationFailure(getErrorCodeOrName(signOutError));
+        return redirectTo(
+          requestUrl,
+          failurePath(),
+          303,
+          cookieWriters,
+        );
+      }
 
-  return redirectTo(
-    requestUrl,
-    type === "recovery" ? "/reset-password" : "/set-password",
-    303,
-  );
+      return redirectTo(
+        requestUrl,
+        "/login?confirmed=1",
+        303,
+        cookieWriters,
+      );
+    }
+
+    return redirectTo(
+      requestUrl,
+      type === "recovery" ? "/reset-password" : "/set-password",
+      303,
+      cookieWriters,
+    );
+  } catch (error) {
+    logConfirmationFailure(getErrorCodeOrName(error));
+    return redirectTo(
+      requestUrl,
+      failurePath(),
+      303,
+      cookieWriters,
+    );
+  }
 }

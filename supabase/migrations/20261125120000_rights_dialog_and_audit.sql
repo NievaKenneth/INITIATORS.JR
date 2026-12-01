@@ -2,42 +2,41 @@ BEGIN;
 
 INSERT INTO public.module (module_code, module_name, sort_order)
 VALUES
-    ('customer', 'Customers', 1),
-    ('product', 'Products', 2),
-    ('humanResources', 'Human Resources', 3),
+    ('customers', 'Customer', 1),
+    ('products', 'Product', 2),
+    ('hr', 'Human Resources', 3),
     ('sales', 'Sales', 4),
     ('reports', 'Reports', 5)
 ON CONFLICT (module_code) DO UPDATE
-SET module_name = EXCLUDED.module_name,
-    sort_order = EXCLUDED.sort_order;
+SET sort_order = EXCLUDED.sort_order;
 
 ALTER TABLE public.rights
     ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0;
 
 INSERT INTO public.rights (right_code, module_code, description)
 VALUES
-    ('customer.add', 'customer', 'Add Customer'),
-    ('customer.edit', 'customer', 'Edit Customer'),
-    ('customer.delete', 'customer', 'Delete Customer'),
-    ('product.add', 'product', 'Add Product'),
-    ('product.edit', 'product', 'Edit Product'),
-    ('product.delete', 'product', 'Delete Product'),
-    ('product.price.add', 'product', 'Add Price'),
-    ('product.price.edit', 'product', 'Edit Price'),
-    ('product.price.delete', 'product', 'Delete Price'),
-    ('humanResources.job.add', 'humanResources', 'Add Job'),
-    ('humanResources.job.edit', 'humanResources', 'Edit Job'),
-    ('humanResources.job.delete', 'humanResources', 'Delete Job'),
-    ('humanResources.department.add', 'humanResources', 'Add Department'),
-    ('humanResources.department.edit', 'humanResources', 'Edit Department'),
-    ('humanResources.department.delete', 'humanResources', 'Delete Department'),
-    ('humanResources.employee.add', 'humanResources', 'Add Employee'),
-    ('humanResources.employee.edit', 'humanResources', 'Edit Employee'),
-    ('humanResources.employee.delete', 'humanResources', 'Delete Employee'),
-    ('humanResources.jobHistory.view', 'humanResources', 'View Job History'),
-    ('humanResources.jobHistory.add', 'humanResources', 'Add Job History'),
-    ('humanResources.jobHistory.edit', 'humanResources', 'Edit Job History'),
-    ('humanResources.jobHistory.delete', 'humanResources', 'Delete Job History'),
+    ('customer.add', 'customers', 'Add Customer'),
+    ('customer.edit', 'customers', 'Edit Customer'),
+    ('customer.delete', 'customers', 'Delete Customer'),
+    ('product.add', 'products', 'Add Product'),
+    ('product.edit', 'products', 'Edit Product'),
+    ('product.delete', 'products', 'Delete Product'),
+    ('product.price.add', 'products', 'Add Price'),
+    ('product.price.edit', 'products', 'Edit Price'),
+    ('product.price.delete', 'products', 'Delete Price'),
+    ('humanResources.job.add', 'hr', 'Add Job'),
+    ('humanResources.job.edit', 'hr', 'Edit Job'),
+    ('humanResources.job.delete', 'hr', 'Delete Job'),
+    ('humanResources.department.add', 'hr', 'Add Department'),
+    ('humanResources.department.edit', 'hr', 'Edit Department'),
+    ('humanResources.department.delete', 'hr', 'Delete Department'),
+    ('humanResources.employee.add', 'hr', 'Add Employee'),
+    ('humanResources.employee.edit', 'hr', 'Edit Employee'),
+    ('humanResources.employee.delete', 'hr', 'Delete Employee'),
+    ('humanResources.jobHistory.view', 'hr', 'View Job History'),
+    ('humanResources.jobHistory.add', 'hr', 'Add Job History'),
+    ('humanResources.jobHistory.edit', 'hr', 'Edit Job History'),
+    ('humanResources.jobHistory.delete', 'hr', 'Delete Job History'),
     ('sales.sale.add', 'sales', 'Add Sale'),
     ('sales.sale.edit', 'sales', 'Edit Sale'),
     ('sales.sale.delete', 'sales', 'Delete Sale'),
@@ -215,9 +214,6 @@ WHERE right_code IN (
     'sales.detailView', 'sales.detailAdd', 'sales.detailEdit', 'sales.detailDelete',
     'reports.productMaster', 'reports.empJobHistory'
 );
-
-DELETE FROM public.module
-WHERE module_code IN ('customers', 'products', 'hr');
 
 CREATE TABLE IF NOT EXISTS public.user_module_permission (
     module_permission_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

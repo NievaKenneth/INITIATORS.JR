@@ -3,7 +3,10 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
-import { getWorkspaceModuleAccess } from "@/lib/workspace";
+import {
+  getWorkspaceModuleAccess,
+  getWorkspaceModuleHref,
+} from "@/lib/workspace";
 import AppShell from "@/features/app-shell/AppShell";
 
 export default function DashboardPage() {
@@ -64,7 +67,7 @@ async function DashboardContent() {
             {moduleAccess.modules.map((module) => (
               <Link
                 className="group flex min-h-[174px] flex-col items-start rounded-[10px] border border-hope-border bg-white p-5 text-left text-hope-ink no-underline shadow-[0_2px_10px_rgb(20_45_39_/_5%)] transition-[border-color,transform] hover:-translate-y-0.5 hover:border-hope-green-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hope-green-2"
-                href={`/modules/${encodeURIComponent(module.moduleCode)}`}
+                href={getWorkspaceModuleHref(module.moduleCode)}
                 key={module.moduleCode}
               >
                 <span

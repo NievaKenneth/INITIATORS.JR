@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity product and price history wireframes for HOPE Inc. ERP.">
+  <title>HOPE Inc. ERP - Product Wireframes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --hope-forest: #173F35;
+      --hope-sidebar: #142D27;
+      --hope-green-2: #2F6B55;
+      --hope-sage: #DCE8DF;
+      --hope-ivory: #F7F5EE;
+      --hope-gold: #C5A45B;
+      --hope-ink: #202B26;
+      --hope-border: #E3E8E1;
+      --hope-white: #FFFFFF;
+      --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+      --text-body: 400 14px/1.55 var(--font-sans);
+      --text-caption: 400 12px/1.45 var(--font-sans);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --shadow-card: 0 2px 10px rgb(20 45 39 / 5%);
+      --focus-ring: 0 0 0 3px rgb(47 107 85 / 24%);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 20px;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--hope-ivory);
+      color: var(--hope-ink);
+      font: var(--text-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--hope-green-2);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: var(--hope-forest);
+    }
+
+    h1 {
+      font-size: 30px;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 22px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 252px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 18px;
+      background: var(--hope-sidebar);
+      color: var(--hope-white);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 10px 28px;
+      border-bottom: 1px solid rgb(255 255 255 / 14%);
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--hope-gold);
+      color: var(--hope-sidebar);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: .12em;
+    }
+
+    .brand-caption {
+      display: block;
+      margin-top: 3px;
+      color: rgb(255 255 255 / 68%);
+      font: var(--text-caption);
+    }
+
+    .side-label {
+      margin: 26px 10px 10px;
+      color: rgb(255 255 255 / 54%);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .side-nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .side-link {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      color: rgb(255 255 255 / 78%);
+      font-size: 14px;
+    }
+
+    .side-link-current {
+      background: var(--hope-green-2);
+      color: var(--hope-white);
+      font-weight: 600;
+      box-shadow: inset 3px 0 var(--hope-gold);
+    }
+
+    .nav-glyph {
+      width: 20px;
+      color: var(--hope-gold);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .topbar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 40px;
+      border-bottom: 1px solid var(--hope-border);
+      background: var(--hope-white);
+    }
+
+    .breadcrumbs {
+      color: var(--hope-ink);
+      font-size: 13px;
+    }
+
+    .breadcrumbs span {
+      margin: 0 7px;
+      color: var(--hope-green-2);
+    }
+
+    .topbar-tools,
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile {
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .role-badge {
+      padding: 5px 9px;
+      border: 1px solid var(--hope-border);
+      border-radius: 999px;
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .content {
+      width: min(1320px, 100%);
+      margin: 0 auto;
+      padding: 36px 40px 48px;
+    }
+
+    .page-heading {
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--hope-green-2);
+      font: var(--text-caption);
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .page-heading p:last-child {
+      margin-top: 7px;
+    }
+
+    .security-note,
+    .screen-note {
+      padding: 12px 15px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-size: 13px;
+    }
+
+    .security-note {
+      margin-bottom: 18px;
+    }
+
+    .security-note ul {
+      display: grid;
+      gap: 4px;
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .screen-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+      padding: 4px 2px 10px;
+      border-bottom: 1px solid var(--hope-border);
+    }
+
+    .screen-nav a {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-white);
+      color: var(--hope-forest);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .screen-nav a:hover {
+      border-color: var(--hope-green-2);
+      background: var(--hope-sage);
+    }
+
+    .screen {
+      margin-bottom: 24px;
+      padding: 20px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background: rgb(255 255 255 / 62%);
+    }
+
+    .screen-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .screen-heading p {
+      margin-top: 5px;
+      color: #5d6862;
+    }
+
+    .screen-note {
+      margin-top: 14px;
+      background: var(--hope-white);
+    }
+
+    .toolbar,
+    .filter-row,
+    .button-row,
+    .status-tabs,
+    .table-actions,
+    .pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar {
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 16px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background: var(--hope-white);
+      box-shadow: var(--shadow-card);
+    }
+
+    .filter-row {
+      flex: 1 1 540px;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .field {
+      min-width: 150px;
+      display: grid;
+      gap: 6px;
+      color: var(--hope-forest);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .field-search {
+      flex: 1 1 260px;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-white);
+      color: var(--hope-ink);
+      font-size: 13px;
+    }
+
+    .input::placeholder {
+      color: #64716b;
+      opacity: 1;
+    }
+
+    .button {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .button-primary {
+      background: var(--hope-forest);
+      color: var(--hope-white);
+    }
+
+    .button-primary:hover {
+      background: var(--hope-green-2);
+    }
+
+    .button-secondary {
+      border-color: var(--hope-border);
+      background: var(--hope-white);
+      color: var(--hope-forest);
+    }
+
+    .button-secondary:hover {
+      border-color: var(--hope-green-2);
+      background: var(--hope-sage);
+    }
+
+    .button-danger {
+      border-color: #b85b4b;
+      background: var(--hope-white);
+      color: #8f3023;
+    }
+
+    .button-danger:hover {
+      background: #f9eeeb;
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: .55;
+    }
+
+    .button-small {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 11px;
+    }
+
+    .status-tabs {
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .status-tab {
+      min-height: 36px;
+      padding: 0 13px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-white);
+      color: var(--hope-forest);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-tab[aria-pressed="true"] {
+      border-color: var(--hope-green-2);
+      background: var(--hope-sage);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background: var(--hope-white);
+      box-shadow: var(--shadow-card);
+    }
+
+    .data-table {
+      width: 100%;
+      min-width: 900px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--hope-border);
+      vertical-align: middle;
+    }
+
+    .data-table th {
+      background: var(--hope-ivory);
+      color: var(--hope-ink);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .data-table td:first-child {
+      color: var(--hope-forest);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .data-table tbody tr:hover {
+      background: #f5f7f3;
+    }
+
+    .data-table .inactive-row {
+      background: #eeeee8;
+      color: #657069;
+    }
+
+    .data-table .inactive-row:hover {
+      background: #e8e9e2;
+    }
+
+    .table-actions {
+      min-width: 170px;
+      gap: 6px;
+    }
+
+    .status-chip,
+    .current-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border: 1px solid var(--hope-border);
+      border-radius: 999px;
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-chip-inactive {
+      background: #e5e5de;
+      color: #5f665f;
+    }
+
+    .current-tag {
+      margin-left: 6px;
+      border-color: var(--hope-gold);
+      background: #f7f0dc;
+      color: #5d4b1f;
+      text-transform: uppercase;
+    }
+
+    .no-price {
+      color: #657069;
+      font-style: italic;
+    }
+
+    .pager {
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      color: #5d6862;
+      font-size: 12px;
+    }
+
+    .pager-pages {
+      display: flex;
+      gap: 5px;
+    }
+
+    .page-number {
+      min-width: 32px;
+      min-height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-white);
+      color: var(--hope-forest);
+    }
+
+    .page-number-current {
+      border-color: var(--hope-forest);
+      background: var(--hope-forest);
+      color: var(--hope-white);
+    }
+
+    .dialog-stage {
+      min-height: 390px;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background:
+        linear-gradient(rgb(20 45 39 / 20%), rgb(20 45 39 / 20%)),
+        var(--hope-ivory);
+    }
+
+    .dialog-card {
+      width: min(560px, 100%);
+      padding: 24px;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background: var(--hope-white);
+      box-shadow: 0 8px 32px rgb(20 45 39 / 18%);
+    }
+
+    .dialog-card-compact {
+      width: min(460px, 100%);
+    }
+
+    .dialog-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .dialog-heading p {
+      margin-top: 6px;
+      color: #5d6862;
+    }
+
+    .field-stack {
+      display: grid;
+      gap: 15px;
+    }
+
+    .field-hint {
+      color: #5d6862;
+      font-size: 11px;
+      font-weight: 400;
+    }
+
+    .locked-field {
+      background: var(--hope-ivory);
+      color: #5d6862;
+    }
+
+    .field-error {
+      color: #8f3023;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hope-border);
+    }
+
+    .delete-copy {
+      padding: 16px;
+      border-left: 3px solid var(--hope-gold);
+      background: var(--hope-ivory);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .blocked-copy {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #e8c9c1;
+      border-radius: var(--radius-sm);
+      background: #f9eeeb;
+      color: #7c3025;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .demo-footer {
+      margin-top: 16px;
+      color: #5d6862;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 1100px) {
+      .shell {
+        grid-template-columns: 218px minmax(0, 1fr);
+      }
+
+      .topbar {
+        padding-inline: 24px;
+      }
+
+      .content {
+        padding-inline: 24px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        display: block;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        padding: 16px;
+      }
+
+      .brand {
+        padding-bottom: 14px;
+      }
+
+      .side-label,
+      .side-nav {
+        display: none;
+      }
+
+      .topbar {
+        min-height: 58px;
+        padding: 10px 16px;
+      }
+
+      .profile > span:first-child,
+      .topbar-tools > .button {
+        display: none;
+      }
+
+      .content {
+        padding: 24px 16px 36px;
+      }
+
+      .screen {
+        padding: 14px;
+      }
+
+      .screen-heading {
+        align-items: flex-start;
+      }
+
+      .dialog-stage {
+        min-height: 0;
+        padding: 14px;
+      }
+
+      .dialog-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="HOPE Inc. ERP home">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span>
+          <span class="brand-name">HOPE, INC. ERP</span>
+          <span class="brand-caption">Enterprise Resource Planning</span>
+        </span>
+      </a>
+      <p class="side-label">Workspace</p>
+      <nav class="side-nav" aria-label="Workspace modules">
+        <span class="side-link"><span class="nav-glyph" aria-hidden="true">H</span>Main page</span>
+        <span class="side-link"><span class="nav-glyph" aria-hidden="true">C</span>Customer</span>
+        <span class="side-link side-link-current" aria-current="page"><span class="nav-glyph" aria-hidden="true">P</span>Product</span>
+        <span class="side-link"><span class="nav-glyph" aria-hidden="true">HR</span>Human Resources</span>
+        <span class="side-link"><span class="nav-glyph" aria-hidden="true">S</span>Sales</span>
+        <span class="side-link"><span class="nav-glyph" aria-hidden="true">R</span>Reports</span>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <p class="breadcrumbs">HOPE Inc. <span>/</span> <span>Product</span></p>
+        <div class="topbar-tools">
+          <div class="profile">
+            <span>Maria Santos</span>
+            <span class="role-badge">Admin/Superadmin</span>
+          </div>
+          <button class="button button-secondary button-small" type="button">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <header class="page-heading">
+          <p class="eyebrow">Workspace</p>
+          <h1>Product</h1>
+          <p>Product and price history screen wireframes. Sample data only.</p>
+        </header>
+
+        <aside class="security-note" role="note" aria-label="Product rules">
+          <strong>Product and price rules</strong>
+          <ul>
+            <li>Product code is 2 letters + 4 digits (max 6 characters); the server assigns the final number.</li>
+            <li>Price must be greater than 0; one price per product per effective date.</li>
+            <li>Current price is the latest price whose date is not in the future; show "No price" if none exists.</li>
+            <li>A product cannot be deleted while it has active prices or active sales lines.</li>
+            <li>Admin and Superadmin see Status, Stamp, and inactive rows; a User does not.</li>
+            <li>Buttons appear only with the matching right; the server checks every action.</li>
+          </ul>
+        </aside>
+
+        <nav class="screen-nav" aria-label="Product wireframe screens">
+          <a href="#admin-list">Admin list</a>
+          <a href="#user-list">User list</a>
+          <a href="#product-form">Product form</a>
+          <a href="#price-history">Price history</a>
+          <a href="#price-form">Price form</a>
+          <a href="#delete-product">Delete confirmation</a>
+        </nav>
+
+        <section class="screen" id="admin-list" aria-labelledby="admin-list-title">
+          <header class="screen-heading">
+            <div>
+              <h2 id="admin-list-title">Product list</h2>
+              <p>Admin and Superadmin view</p>
+            </div>
+          </header>
+
+          <section class="toolbar" aria-label="Product search and filters">
+            <div class="filter-row">
+              <label class="field field-search" for="admin-product-search">
+                Search
+                <input class="input" id="admin-product-search" type="search" placeholder="Code or description">
+              </label>
+              <label class="field" for="admin-unit-filter">
+                Unit
+                <select class="select" id="admin-unit-filter">
+                  <option>All units</option>
+                  <option>pc</option>
+                  <option>ea</option>
+                  <option>mtr</option>
+                  <option>pkg</option>
+                  <option>ltr</option>
+                </select>
+              </label>
+            </div>
+            <button class="button button-primary" type="button">+ Add product</button>
+          </section>
+
+          <div class="status-tabs" aria-label="Product status filter">
+            <button class="status-tab" type="button" aria-pressed="false">Active (84)</button>
+            <button class="status-tab" type="button" aria-pressed="false">Inactive (6)</button>
+            <button class="status-tab" type="button" aria-pressed="true">All (90)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Code</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Current price</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Stamp</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>AP0001</td>
+                  <td>All-purpose cleaner</td>
+                  <td>ltr</td>
+                  <td>$12.50</td>
+                  <td><span class="status-chip">Active</span></td>
+                  <td>EDIT Maria Santos 2026-12-01 10:15 AM</td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="button button-secondary button-small" type="button">Prices</button>
+                      <button class="button button-secondary button-small" type="button">Edit</button>
+                      <button class="button button-danger button-small" type="button">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>AP0002</td>
+                  <td>Compact storage bin</td>
+                  <td>pc</td>
+                  <td><span class="no-price">No price</span></td>
+                  <td><span class="status-chip">Active</span></td>
+                  <td>ADD Maria Santos 2026-11-30 02:40 PM</td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="button button-secondary button-small" type="button">Prices</button>
+                      <button class="button button-secondary button-small" type="button">Edit</button>
+                      <button class="button button-danger button-small" type="button">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="inactive-row">
+                  <td>AP0003</td>
+                  <td>Paper towel roll</td>
+                  <td>pkg</td>
+                  <td>$4.25</td>
+                  <td><span class="status-chip status-chip-inactive">Inactive</span></td>
+                  <td>DELETE Maria Santos 2026-11-29 09:20 AM</td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="button button-secondary button-small" type="button">Restore</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="pager" aria-label="Product list pages">
+            <span>Showing 1-3 of 90 products</span>
+            <div class="pager-pages">
+              <span class="page-number" aria-label="Previous page">&lt;</span>
+              <span class="page-number page-number-current" aria-current="page">1</span>
+              <span class="page-number">2</span>
+              <span class="page-number">3</span>
+              <span class="page-number" aria-label="Next page">&gt;</span>
+            </div>
+          </nav>
+          <p class="screen-note"><strong>Screen note:</strong> Admin and Superadmin can review all statuses. Each action is additionally checked by the server against the user's role and right.</p>
+        </section>
+
+        <section class="screen" id="user-list" aria-labelledby="user-list-title">
+          <header class="screen-heading">
+            <div>
+              <h2 id="user-list-title">Product list</h2>
+              <p>User view</p>
+            </div>
+          </header>
+
+          <section class="toolbar" aria-label="User product search and filters">
+            <div class="filter-row">
+              <label class="field field-search" for="user-product-search">
+                Search
+                <input class="input" id="user-product-search" type="search" placeholder="Code or description">
+              </label>
+              <label class="field" for="user-unit-filter">
+                Unit
+                <select class="select" id="user-unit-filter">
+                  <option>All units</option>
+                  <option>pc</option>
+                  <option>ea</option>
+                  <option>mtr</option>
+                  <option>pkg</option>
+                  <option>ltr</option>
+                </select>
+              </label>
+            </div>
+            <button class="button button-primary" type="button">+ Add product</button>
+          </section>
+
+          <div class="table-wrap">
+            <table class="data-table" style="min-width: 720px">
+              <thead>
+                <tr>
+                  <th scope="col">Code</th>
+                  <th scope="col">Description</th>
+                  <th scope="col">Unit</th>
+                  <th scope="col">Current price</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>AP0001</td>
+                  <td>All-purpose cleaner</td>
+                  <td>ltr</td>
+                  <td>$12.50</td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="button button-secondary button-small" type="button">Prices</button>
+                      <button class="button button-secondary button-small" type="button">Edit</button>
+                      <button class="button button-danger button-small" type="button">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>AP0002</td>
+                  <td>Compact storage bin</td>
+                  <td>pc</td>
+                  <td><span class="no-price">No price</span></td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="button button-secondary button-small" type="button">Prices</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="screen-note"><strong>Screen note:</strong> Users see active products only; there are no status tabs, inactive rows, Status, or Stamp columns. Add product, Prices, Edit, and Delete controls appear only when the matching right is granted.</p>
+        </section>
+
+        <section class="screen" id="product-form" aria-labelledby="product-form-title">
+          <header class="screen-heading">
+            <div>
+              <h2 id="product-form-title">Add / edit product dialog</h2>
+              <p>Product identity and unit details</p>
+            </div>
+          </header>
+
+          <div class="dialog-stage">
+            <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
+              <header class="dialog-heading">
+                <div>
+                  <h2 id="product-dialog-title">Add Product</h2>
+                  <p>Enter the new product's details.</p>
+                </div>
+              </header>
+              <form class="field-stack">
+                <label class="field" for="product-code">
+                  Product code
+                  <input class="input locked-field" id="product-code" type="text" value="AP0042" maxlength="6" readonly>
+                  <span class="field-hint">Next number preview; the server assigns the final code. Locked when editing.</span>
+                </label>
+                <label class="field" for="product-description">
+                  Description <span aria-hidden="true">*</span>
+                  <input class="input" id="product-description" type="text" maxlength="30" placeholder="All-purpose cleaner">
+                  <span class="field-hint">Required, max 30 characters</span>
+                  <span class="field-error" role="alert">Enter a description (30 characters max).</span>
+                </label>
+                <label class="field" for="product-unit">
+                  Unit
+                  <select class="select" id="product-unit">
+                    <option value="">Select a unit</option>
+                    <option>pc</option>
+                    <option>ea</option>
+                    <option>mtr</option>
+                    <option>pkg</option>
+                    <option>ltr</option>
+                  </select>
+                </label>
+                <div class="form-actions">
+                  <button class="button button-secondary" type="button">Cancel</button>
+                  <button class="button button-primary" type="button">Save product</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <p class="screen-note"><strong>Screen note:</strong> The same form supports editing; the product code is read-only in both modes. Add and Edit actions require their matching rights.</p>
+        </section>
+
+        <section class="screen" id="price-history" aria-labelledby="price-history-title">
+          <header class="screen-heading">
+            <div>
+              <h2 id="price-history-title">Price history dialog</h2>
+              <p>Admin and Superadmin view</p>
+            </div>
+          </header>
+
+          <div class="dialog-stage">
+            <section class="dialog-card" style="width: min(940px, 100%)" role="dialog" aria-modal="true" aria-labelledby="history-dialog-title">
+              <header class="dialog-heading">
+                <div>
+                  <h2 id="history-dialog-title">Price History</h2>
+                  <p>All-purpose cleaner <span aria-hidden="true">·</span> Unit: ltr</p>
+                </div>
+                <button class="button button-secondary button-small" type="button">Close</button>
+              </header>
+
+              <div class="toolbar" aria-label="Price history actions">
+                <div class="status-tabs" aria-label="Price status filter">
+                  <button class="status-tab" type="button" aria-pressed="true">Active (3)</button>
+                  <button class="status-tab" type="button" aria-pressed="false">Inactive (1)</button>
+                  <button class="status-tab" type="button" aria-pressed="false">All (4)</button>
+                </div>
+                <button class="button button-primary" type="button">+ Add price</button>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Effective date</th>
+                      <th scope="col">Unit price</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Stamp</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>2026-12-01 <span class="current-tag">Current</span></td>
+                      <td>$12.50</td>
+                      <td><span class="status-chip">Active</span></td>
+                      <td>ADD Maria Santos 2026-12-01 10:15 AM</td>
+                      <td>
+                        <div class="table-actions">
+                          <button class="button button-secondary button-small" type="button">Edit</button>
+                          <button class="button button-danger button-small" type="button">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>2026-10-15</td>
+                      <td>$11.95</td>
+                      <td><span class="status-chip">Active</span></td>
+                      <td>EDIT Jordan Lee 2026-10-14 03:22 PM</td>
+                      <td>
+                        <div class="table-actions">
+                          <button class="button button-secondary button-small" type="button">Edit</button>
+                          <button class="button button-danger button-small" type="button">Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr class="inactive-row">
+                      <td>2026-08-01</td>
+                      <td>$11.25</td>
+                      <td><span class="status-chip status-chip-inactive">Inactive</span></td>
+                      <td>DELETE Jordan Lee 2026-09-10 11:40 AM</td>
+                      <td>
+                        <div class="table-actions">
+                          <button class="button button-secondary button-small" type="button">Restore</button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+          <p class="screen-note"><strong>Screen note:</strong> Newest effective date appears first. The User view hides Status and Stamp; price actions still appear only when the matching right is granted.</p>
+        </section>
+
+        <section class="screen" id="price-form" aria-labelledby="price-form-title">
+          <header class="screen-heading">
+            <div>
+              <h2 id="price-form-title">Add / edit price dialog</h2>
+              <p>Price and effective date for one product</p>
+            </div>
+          </header>
+
+          <div class="dialog-stage">
+            <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="price-dialog-title">
+              <header class="dialog-heading">
+                <div>
+                  <h2 id="price-dialog-title">Add Price</h2>
+                  <p>Set an effective date and unit price.</p>
+                </div>
+              </header>
+              <form class="field-stack">
+                <label class="field" for="price-product">
+                  Product
+                  <input class="input locked-field" id="price-product" type="text" value="AP0001 - All-purpose cleaner (ltr)" readonly>
+                </label>
+                <label class="field" for="price-date">
+                  Effective date
+                  <input class="input" id="price-date" type="date" value="2026-12-04">
+                  <span class="field-hint">Date picker. Locked when editing an existing price.</span>
+                </label>
+                <label class="field" for="price-amount">
+                  Unit price
+                  <input class="input" id="price-amount" type="number" min="0.01" step="0.01" placeholder="0.00">
+                  <span class="field-hint">Must be greater than 0</span>
+                  <span class="field-error" role="alert">This product already has a price for that date</span>
+                </label>
+                <div class="form-actions">
+                  <button class="button button-secondary" type="button">Cancel</button>
+                  <button class="button button-primary" type="button">Save price</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <p class="screen-note"><strong>Screen note:</strong> Product is locked; the effective date is also locked while editing. A product can have only one price for an effective date.</p>
+        </section>
+
+        <section class="screen" id="delete-product" aria-labelledby="delete-product-title">
+          <header class="screen-heading">
+            <div>
+              <h2 id="delete-product-title">Confirm delete product dialog</h2>
+              <p>Blocked state when active dependent records remain</p>
+            </div>
+          </header>
+
+          <div class="dialog-stage">
+            <section class="dialog-card dialog-card-compact" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title">
+              <header class="dialog-heading">
+                <div>
+                  <h2 id="delete-dialog-title">Delete product?</h2>
+                  <p>AP0001 - All-purpose cleaner</p>
+                </div>
+              </header>
+              <p class="delete-copy">This product will be marked inactive. Continue only when it has no active prices or active sales lines.</p>
+              <p class="blocked-copy" role="alert">This product still has active prices or sales. Remove them first.</p>
+              <div class="form-actions">
+                <button class="button button-secondary" type="button">Cancel</button>
+                <button class="button button-danger" type="button" disabled>Delete product</button>
+              </div>
+            </section>
+          </div>
+          <p class="screen-note"><strong>Screen note:</strong> The server blocks deletion while active prices or sales lines exist; no hard delete is offered.</p>
+        </section>
+
+        <p class="demo-footer">Static low-fidelity wireframes. Sample data only; controls do not save or change records.</p>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

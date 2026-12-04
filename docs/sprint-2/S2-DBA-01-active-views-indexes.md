@@ -1,3 +1,5 @@
+**Close #: 70**
+
 # S2-DBA-01 — Customer and Product Active Views and Indexes
 
 ## Scope

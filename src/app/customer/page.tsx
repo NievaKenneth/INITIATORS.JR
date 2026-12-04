@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
 import CustomerFormDialog from "@/features/customer/CustomerFormDialog";
+import CustomerStatusAction from "@/features/customer/CustomerStatusAction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
@@ -271,10 +272,12 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
     appUser.role_code === "admin" || appUser.role_code === "superadmin";
   let canAdd = isAdmin;
   let canEdit = isAdmin;
+  let canDelete = isAdmin;
   if (!isAdmin) {
-    [canAdd, canEdit] = await Promise.all([
+    [canAdd, canEdit, canDelete] = await Promise.all([
       hasRight(appUser.user_id, "customer.add"),
       hasRight(appUser.user_id, "customer.edit"),
+      hasRight(appUser.user_id, "customer.delete"),
     ]);
   }
 
@@ -395,7 +398,7 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
                         <th className="px-4 py-3" scope="col">Stamp</th>
                       </>
                     ) : null}
-                    {canEdit ? (
+                    {canEdit || canDelete || isAdmin ? (
                       <th className="px-4 py-3" scope="col">Actions</th>
                     ) : null}
                   </tr>
@@ -405,7 +408,11 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
                     <tr>
                       <td
                         className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                        colSpan={4 + (isAdmin ? 2 : 0) + (canEdit ? 1 : 0)}
+                        colSpan={
+                          4 +
+                          (isAdmin ? 2 : 0) +
+                          (canEdit || canDelete || isAdmin ? 1 : 0)
+                        }
                       >
                         No customers found.
                       </td>
@@ -436,17 +443,34 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
                               <td className="px-4 py-3">{row.stamp ?? ""}</td>
                             </>
                           ) : null}
-                          {canEdit ? (
+                          {canEdit || canDelete || isAdmin ? (
                             <td className="px-4 py-3">
                               {!inactive ? (
-                                <CustomerFormDialog
-                                  mode="edit"
-                                  customer={{
-                                    custno: row.custno,
-                                    custname: row.custname,
-                                    address: row.address,
-                                    payterm: row.payterm,
-                                  }}
+                                <div className="flex flex-wrap gap-2">
+                                  {canEdit ? (
+                                    <CustomerFormDialog
+                                      mode="edit"
+                                      customer={{
+                                        custno: row.custno,
+                                        custname: row.custname,
+                                        address: row.address,
+                                        payterm: row.payterm,
+                                      }}
+                                    />
+                                  ) : null}
+                                  {canDelete ? (
+                                    <CustomerStatusAction
+                                      action="delete"
+                                      custno={row.custno}
+                                      custname={row.custname}
+                                    />
+                                  ) : null}
+                                </div>
+                              ) : isAdmin ? (
+                                <CustomerStatusAction
+                                  action="restore"
+                                  custno={row.custno}
+                                  custname={row.custname}
                                 />
                               ) : null}
                             </td>

@@ -37,18 +37,22 @@ No repeated filter workload was found that justified adding another index. Given
 
 ### Active-row counts
 
-At the time of inspection:
+At the time of inspection, all 82 customer rows and all 57 product rows were active.
 
-| Table | Total rows | Active rows | Rows returned by active view |
-|---|---:|---:|---:|
-| customer | 82 | 82 | 82 |
-| product | 57 | 57 | 57 |
+### Safe soft-delete behavior test
 
-All current rows were active. Therefore, the view definitions were verified, but exclusion of a soft-deleted row was not behaviorally tested. No production rows were changed or deleted for this check.
+A temporary customer (`TST99`) and product (`TST999`) were inserted and tested inside a transaction that ended with `ROLLBACK`.
+
+Observed results after setting `is_deleted = TRUE`:
+
+| Test | Rows visible in active view | Soft-deleted rows retained in base table |
+|---|---:|---:|
+| customer after delete | 0 | 1 |
+| product after delete | 0 | 1 |
+
+This confirms that both active views exclude soft-deleted rows while the base records remain retained. The test transaction was rolled back; no persistent test records were intended to remain.
 
 ## Read-only verification SQL
-
-Run in the Supabase SQL Editor:
 
 ```sql
 -- Confirm the active views exist.
@@ -98,8 +102,8 @@ SELECT
 - [x] Primary-key indexes exist on `customer.custno` and `product.prodcode`.
 - [x] Current query statistics and table sizes were reviewed.
 - [x] No additional indexes were added because the current evidence does not justify them.
-- [ ] Soft-delete exclusion still needs a safe behavioral test using an isolated test row or test database.
+- [x] Soft-delete exclusion was behaviorally tested for both customer and product; base rows were retained and the transaction was rolled back.
 
-**Database impact:** Read-only inspection only. No production schema or data was changed.
+**Database impact:** Read-only inspection plus a temporary transaction-based test that was rolled back. No persistent production schema or test data changes were intended.
 
-**Status recommendation:** The view/index inspection is complete. Keep the task open until the soft-delete exclusion behavior is tested safely, if that behavior is required by the task acceptance criteria.
+**Status recommendation:** S2-DBA-01 verification is complete and ready for review.

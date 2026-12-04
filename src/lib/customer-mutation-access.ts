@@ -4,15 +4,16 @@ import { getWorkspaceModuleAccess } from "@/lib/workspace";
 import { hasRight } from "@/lib/rights";
 import { getCurrentAppUser, type AppUser } from "@/lib/supabase/profile";
 
-export type CustomerMutationRight = "customer.add" | "customer.edit";
+export type CustomerMutationRight =
+  | "customer.add"
+  | "customer.edit"
+  | "customer.delete";
 
 type CustomerMutationAccess =
   | { actor: AppUser; error: null }
   | { actor: null; error: { status: number; message: string } };
 
-export async function getCustomerMutationAccess(
-  requiredRight: CustomerMutationRight,
-): Promise<CustomerMutationAccess> {
+async function getActiveCustomerActor(): Promise<CustomerMutationAccess> {
   const { appUser, isApproved, mustChangePassword } =
     await getCurrentAppUser();
 
@@ -40,11 +41,41 @@ export async function getCustomerMutationAccess(
     };
   }
 
-  if (appUser.role_code !== "user") {
-    return { actor: appUser, error: null };
+  return { actor: appUser, error: null };
+}
+
+export async function getCustomerAdminAccess(): Promise<CustomerMutationAccess> {
+  const access = await getActiveCustomerActor();
+  if (!access.actor) {
+    return access;
+  }
+  if (!["admin", "superadmin"].includes(access.actor.role_code)) {
+    return {
+      actor: null,
+      error: {
+        status: 403,
+        message: "Only Admin or Superadmin can restore customers.",
+      },
+    };
   }
 
-  const moduleAccess = await getWorkspaceModuleAccess(appUser);
+  return access;
+}
+
+export async function getCustomerMutationAccess(
+  requiredRight: CustomerMutationRight,
+): Promise<CustomerMutationAccess> {
+  const access = await getActiveCustomerActor();
+  if (!access.actor) {
+    return access;
+  }
+  const { actor } = access;
+
+  if (actor.role_code !== "user") {
+    return access;
+  }
+
+  const moduleAccess = await getWorkspaceModuleAccess(actor);
   if (moduleAccess.moduleLookupFailed) {
     return {
       actor: null,
@@ -72,7 +103,7 @@ export async function getCustomerMutationAccess(
 
   let allowed: boolean;
   try {
-    allowed = await hasRight(appUser.user_id, requiredRight);
+    allowed = await hasRight(actor.user_id, requiredRight);
   } catch (error) {
     console.error("Unable to verify the user's customer action right.", error);
     return {
@@ -94,5 +125,5 @@ export async function getCustomerMutationAccess(
     };
   }
 
-  return { actor: appUser, error: null };
+  return access;
 }

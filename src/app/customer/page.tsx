@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
+import CustomerFormDialog from "@/features/customer/CustomerFormDialog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
+import { hasRight } from "@/lib/rights";
 import {
   getWorkspaceModuleAccess,
   type WorkspaceModuleAccess,
@@ -126,7 +128,69 @@ async function getAdminCustomers(
     throw new Error("Customer query returned no result.");
   }
 
-  return data;
+  const stampActorIds = Array.from(
+    new Set(
+      data.flatMap(({ stamp }) => {
+        const match = stamp
+          ? /^(\S+\s+)([0-9a-f]{32})(?=\s|$)/i.exec(stamp)
+          : null;
+        if (!match) {
+          return [];
+        }
+
+        const compactId = match[2];
+        return [
+          compactId.replace(
+            /^([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})$/i,
+            "$1-$2-$3-$4-$5",
+          ),
+        ];
+      }),
+    ),
+  );
+
+  const stampNames = new Map<string, string>();
+  if (stampActorIds.length > 0) {
+    const { data: users, error: usersError } = await admin
+      .from("app_user")
+      .select("user_id, first_name, last_name")
+      .in("user_id", stampActorIds);
+
+    if (usersError) {
+      console.error("Unable to load customer stamp names.", {
+        code: usersError.code,
+      });
+      throw new Error("Unable to load customer stamp names.");
+    }
+
+    for (const user of users ?? []) {
+      stampNames.set(
+        user.user_id.replace(/-/g, "").toLowerCase(),
+        `${user.first_name} ${user.last_name}`.trim(),
+      );
+    }
+  }
+
+  return data.map((row) => {
+    if (!row.stamp) {
+      return row;
+    }
+
+    const match = /^(\S+\s+)([0-9a-f]{32})(?=\s|$)/i.exec(row.stamp);
+    if (!match) {
+      return row;
+    }
+
+    const displayName = stampNames.get(match[2].toLowerCase());
+    if (!displayName) {
+      return row;
+    }
+
+    return {
+      ...row,
+      stamp: `${match[1]}${displayName}${row.stamp.slice(match[0].length)}`,
+    };
+  });
 }
 
 async function getActiveCustomers(
@@ -203,12 +267,21 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
     redirect("/user-dashboard");
   }
 
+  const isAdmin =
+    appUser.role_code === "admin" || appUser.role_code === "superadmin";
+  let canAdd = isAdmin;
+  let canEdit = isAdmin;
+  if (!isAdmin) {
+    [canAdd, canEdit] = await Promise.all([
+      hasRight(appUser.user_id, "customer.add"),
+      hasRight(appUser.user_id, "customer.edit"),
+    ]);
+  }
+
   const params = await searchParams;
   const search = firstValue(params.q).trim();
   const requestedPayterm = firstValue(params.payterm);
   const payterm = isPayTerm(requestedPayterm) ? requestedPayterm : null;
-  const isAdmin =
-    appUser.role_code === "admin" || appUser.role_code === "superadmin";
   const status = isAdmin ? getStatusFilter(firstValue(params.status)) : "active";
   const searchFilter = search ? buildSearchFilter(search) : null;
   const admin = createAdminClient();
@@ -235,16 +308,19 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
     >
       <main className="min-h-[calc(100vh-72px)] px-4 py-8 text-hope-ink sm:px-6 sm:py-10 lg:px-8">
         <section className="mx-auto w-full max-w-6xl">
-          <header className="mb-6">
-            <p className="mb-2 text-xs font-bold tracking-[0.1em] text-hope-green-2 uppercase">
-              Workspace
-            </p>
-            <h1 className="text-2xl leading-tight font-semibold text-hope-forest">
-              Customer
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-hope-ink/80">
-              Search and filter customer records.
-            </p>
+          <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-2 text-xs font-bold tracking-[0.1em] text-hope-green-2 uppercase">
+                Workspace
+              </p>
+              <h1 className="text-2xl leading-tight font-semibold text-hope-forest">
+                Customer
+              </h1>
+              <p className="mt-2 text-sm leading-6 text-hope-ink/80">
+                Search and filter customer records.
+              </p>
+            </div>
+            {canAdd ? <CustomerFormDialog mode="add" /> : null}
           </header>
 
           <section className="mb-5 rounded-[10px] border border-hope-border bg-white p-5 shadow-[0_2px_10px_rgb(20_45_39_/_5%)]">
@@ -319,6 +395,9 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
                         <th className="px-4 py-3" scope="col">Stamp</th>
                       </>
                     ) : null}
+                    {canEdit ? (
+                      <th className="px-4 py-3" scope="col">Actions</th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hope-border">
@@ -326,7 +405,7 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
                     <tr>
                       <td
                         className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                        colSpan={isAdmin ? 6 : 4}
+                        colSpan={4 + (isAdmin ? 2 : 0) + (canEdit ? 1 : 0)}
                       >
                         No customers found.
                       </td>
@@ -356,6 +435,21 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
                               </td>
                               <td className="px-4 py-3">{row.stamp ?? ""}</td>
                             </>
+                          ) : null}
+                          {canEdit ? (
+                            <td className="px-4 py-3">
+                              {!inactive ? (
+                                <CustomerFormDialog
+                                  mode="edit"
+                                  customer={{
+                                    custno: row.custno,
+                                    custname: row.custname,
+                                    address: row.address,
+                                    payterm: row.payterm,
+                                  }}
+                                />
+                              ) : null}
+                            </td>
                           ) : null}
                         </tr>
                       );

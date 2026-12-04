@@ -3,8 +3,10 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
+import ProductFormDialog from "@/features/products/ProductFormDialog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
+import { hasRight } from "@/lib/rights";
 import {
   getWorkspaceModuleAccess,
   type WorkspaceModuleAccess,
@@ -335,6 +337,14 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
 
   const isAdmin =
     appUser.role_code === "admin" || appUser.role_code === "superadmin";
+  let canAdd = isAdmin;
+  let canEdit = isAdmin;
+  if (!isAdmin) {
+    [canAdd, canEdit] = await Promise.all([
+      hasRight(appUser.user_id, "product.add"),
+      hasRight(appUser.user_id, "product.edit"),
+    ]);
+  }
   const params = await searchParams;
   const search = firstValue(params.q).trim();
   const requestedUnit = firstValue(params.unit);
@@ -366,16 +376,19 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
     >
       <main className="min-h-[calc(100vh-72px)] px-4 py-8 text-hope-ink sm:px-6 sm:py-10 lg:px-8">
         <section className="mx-auto w-full max-w-6xl">
-          <header className="mb-6">
-            <p className="mb-2 text-xs font-bold tracking-[0.1em] text-hope-green-2 uppercase">
-              Workspace
-            </p>
-            <h1 className="text-2xl leading-tight font-semibold text-hope-forest">
-              Product
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-hope-ink/80">
-              Search products and review their current prices.
-            </p>
+          <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="mb-2 text-xs font-bold tracking-[0.1em] text-hope-green-2 uppercase">
+                Workspace
+              </p>
+              <h1 className="text-2xl leading-tight font-semibold text-hope-forest">
+                Product
+              </h1>
+              <p className="mt-2 text-sm leading-6 text-hope-ink/80">
+                Search products and review their current prices.
+              </p>
+            </div>
+            {canAdd ? <ProductFormDialog mode="add" /> : null}
           </header>
 
           <section className="mb-5 rounded-[10px] border border-hope-border bg-white p-5 shadow-[0_2px_10px_rgb(20_45_39_/_5%)]">
@@ -469,6 +482,9 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                         <th className="px-4 py-3" scope="col">Stamp</th>
                       </>
                     ) : null}
+                    {canEdit ? (
+                      <th className="px-4 py-3" scope="col">Actions</th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hope-border">
@@ -476,7 +492,7 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                     <tr>
                       <td
                         className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                        colSpan={isAdmin ? 6 : 4}
+                        colSpan={(isAdmin ? 6 : 4) + (canEdit ? 1 : 0)}
                       >
                         No products found.
                       </td>
@@ -508,6 +524,22 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                               </td>
                               <td className="px-4 py-3">{row.stamp ?? ""}</td>
                             </>
+                          ) : null}
+                          {canEdit ? (
+                            <td className="px-4 py-3">
+                              {inactive ? (
+                                <span className="text-hope-ink/70">—</span>
+                              ) : (
+                                <ProductFormDialog
+                                  mode="edit"
+                                  product={{
+                                    prodcode: row.prodcode,
+                                    description: row.description,
+                                    unit: row.unit,
+                                  }}
+                                />
+                              )}
+                            </td>
                           ) : null}
                         </tr>
                       );

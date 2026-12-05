@@ -5,6 +5,7 @@ import {
   getProductMutationAccess,
 } from "@/lib/product-mutation-access";
 import { parseProductPriceInput } from "@/lib/product-price-input";
+import { getCurrentProductPrices } from "@/lib/product-current-price";
 
 type RouteContext = { params: Promise<{ prodcode: string }> };
 type PriceStatus = "active" | "inactive" | "all";
@@ -86,25 +87,16 @@ export async function GET(request: Request, { params }: RouteContext) {
     query = query.eq("is_deleted", true);
   }
 
-  const asOfDate = new Date().toISOString().slice(0, 10);
   const [
     pricesResult,
-    currentResult,
+    currentPricesResult,
     activeCountResult,
     inactiveCountResult,
     allCountResult,
   ] =
     await Promise.all([
       query,
-      admin
-        .from("pricehist")
-        .select("effdate")
-        .eq("prodcode", prodcode)
-        .eq("is_deleted", false)
-        .lte("effdate", asOfDate)
-        .order("effdate", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
+      getCurrentProductPrices(admin, [prodcode]),
       isAdmin
         ? getPriceCount(prodcode, false)
         : Promise.resolve({ count: 0, error: null }),
@@ -131,9 +123,9 @@ export async function GET(request: Request, { params }: RouteContext) {
       500,
     );
   }
-  if (currentResult.error) {
+  if (currentPricesResult.error) {
     console.error("Unable to load the current product price.", {
-      code: currentResult.error.code,
+      code: currentPricesResult.error.code,
     });
     return jsonResponse(
       { message: "Unable to load price history. Please try again." },
@@ -227,7 +219,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   return jsonResponse(
     {
       prices,
-      currentDate: currentResult.data?.effdate ?? null,
+      currentDate: currentPricesResult.prices.get(prodcode)?.effdate ?? null,
       counts: isAdmin
         ? {
             active: activeCountResult.count,

@@ -7,7 +7,10 @@ import { getCurrentAppUser, type AppUser } from "@/lib/supabase/profile";
 export type ProductMutationRight =
   | "product.add"
   | "product.edit"
-  | "product.delete";
+  | "product.delete"
+  | "product.price.add"
+  | "product.price.edit"
+  | "product.price.delete";
 
 type ProductMutationAccess =
   | { actor: AppUser; error: null }
@@ -62,9 +65,7 @@ export async function getProductAdminAccess(): Promise<ProductMutationAccess> {
   return access;
 }
 
-export async function getProductMutationAccess(
-  requiredRight: ProductMutationRight,
-): Promise<ProductMutationAccess> {
+export async function getProductModuleAccess(): Promise<ProductMutationAccess> {
   const access = await getActiveProductActor();
   if (!access.actor) {
     return access;
@@ -100,6 +101,22 @@ export async function getProductMutationAccess(
         message: "Product module access is required.",
       },
     };
+  }
+
+  return access;
+}
+
+export async function getProductMutationAccess(
+  requiredRight: ProductMutationRight,
+): Promise<ProductMutationAccess> {
+  const access = await getProductModuleAccess();
+  if (!access.actor) {
+    return access;
+  }
+  const { actor } = access;
+
+  if (actor.role_code !== "user") {
+    return access;
   }
 
   let allowed: boolean;

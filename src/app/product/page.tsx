@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
 import ProductFormDialog from "@/features/products/ProductFormDialog";
+import ProductPriceHistoryDialog from "@/features/products/ProductPriceHistoryDialog";
 import ProductStatusAction from "@/features/products/ProductStatusAction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
@@ -341,11 +342,24 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
   let canAdd = isAdmin;
   let canEdit = isAdmin;
   let canDelete = isAdmin;
+  let canAddPrice = isAdmin;
+  let canEditPrice = isAdmin;
+  let canDeletePrice = isAdmin;
   if (!isAdmin) {
-    [canAdd, canEdit, canDelete] = await Promise.all([
+    [
+      canAdd,
+      canEdit,
+      canDelete,
+      canAddPrice,
+      canEditPrice,
+      canDeletePrice,
+    ] = await Promise.all([
       hasRight(appUser.user_id, "product.add"),
       hasRight(appUser.user_id, "product.edit"),
       hasRight(appUser.user_id, "product.delete"),
+      hasRight(appUser.user_id, "product.price.add"),
+      hasRight(appUser.user_id, "product.price.edit"),
+      hasRight(appUser.user_id, "product.price.delete"),
     ]);
   }
   const params = await searchParams;
@@ -485,9 +499,7 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                         <th className="px-4 py-3" scope="col">Stamp</th>
                       </>
                     ) : null}
-                    {canEdit || canDelete || isAdmin ? (
-                      <th className="px-4 py-3" scope="col">Actions</th>
-                    ) : null}
+                    <th className="px-4 py-3" scope="col">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hope-border">
@@ -495,10 +507,7 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                     <tr>
                       <td
                         className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                        colSpan={
-                          (isAdmin ? 6 : 4) +
-                          (canEdit || canDelete || isAdmin ? 1 : 0)
-                        }
+                        colSpan={isAdmin ? 7 : 5}
                       >
                         No products found.
                       </td>
@@ -531,8 +540,18 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                               <td className="px-4 py-3">{row.stamp ?? ""}</td>
                             </>
                           ) : null}
-                          {canEdit || canDelete || isAdmin ? (
-                            <td className="px-4 py-3">
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap gap-2">
+                              <ProductPriceHistoryDialog
+                                prodcode={row.prodcode}
+                                description={row.description}
+                                unit={row.unit}
+                                isProductActive={!inactive}
+                                isAdmin={isAdmin}
+                                canAdd={canAddPrice}
+                                canEdit={canEditPrice}
+                                canDelete={canDeletePrice}
+                              />
                               {inactive ? (
                                 isAdmin ? (
                                   <ProductStatusAction
@@ -562,8 +581,8 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                                   ) : null}
                                 </div>
                               )}
-                            </td>
-                          ) : null}
+                            </div>
+                          </td>
                         </tr>
                       );
                     })

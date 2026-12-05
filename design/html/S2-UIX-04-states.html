@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Empty, error, and confirmation states for HOPE Inc. ERP Customer and Product modules.">
+  <title>HOPE Inc. ERP — Customer and Product States</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --hope-forest: #173F35;
+      --hope-sidebar: #142D27;
+      --hope-green-2: #2F6B55;
+      --hope-sage: #DCE8DF;
+      --hope-ivory: #F7F5EE;
+      --hope-gold: #C5A45B;
+      --hope-ink: #202B26;
+      --hope-border: #E3E8E1;
+      --hope-white: #FFFFFF;
+      --font-sans: Inter, "Segoe UI", Arial, sans-serif;
+      --text-h1: 700 32px/1.2 var(--font-sans);
+      --text-h2: 600 24px/1.3 var(--font-sans);
+      --text-h3: 600 18px/1.4 var(--font-sans);
+      --text-body: 400 14px/1.55 var(--font-sans);
+      --text-caption: 400 12px/1.45 var(--font-sans);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+      --shadow-card: 0 2px 10px rgb(20 45 39 / 5%);
+      --focus-ring: 0 0 0 3px rgb(47 107 85 / 24%);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: var(--hope-ivory);
+      color: var(--hope-ink);
+      font: var(--text-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .focus-preview {
+      outline: 2px solid var(--hope-green-2);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p {
+      margin: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      color: var(--hope-forest);
+    }
+
+    h1 { font: var(--text-h1); }
+    h2 { font: var(--text-h2); }
+    h3 { font: var(--text-h3); }
+    h4 { font-size: 14px; }
+
+    .document {
+      width: min(1600px, 100%);
+      margin: 0 auto;
+      padding: var(--space-10) var(--space-6) var(--space-12);
+    }
+
+    .document-header,
+    .state-card,
+    .dialog-mini {
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background: var(--hope-white);
+      box-shadow: var(--shadow-card);
+    }
+
+    .document-header {
+      margin-bottom: var(--space-8);
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+    }
+
+    .eyebrow {
+      margin-bottom: var(--space-2);
+      color: var(--hope-green-2);
+      font: var(--text-caption);
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .document-header h1 {
+      margin-bottom: var(--space-2);
+    }
+
+    .document-header > p {
+      max-width: 900px;
+    }
+
+    .section {
+      margin-top: var(--space-10);
+      scroll-margin-top: var(--space-6);
+    }
+
+    .section-heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .section-heading p,
+    .caption,
+    .state-label,
+    .role-tag,
+    .field-hint,
+    .page-meta {
+      color: var(--hope-ink);
+      font: var(--text-caption);
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .state-card {
+      min-width: 0;
+      padding: var(--space-5);
+    }
+
+    .state-card h3 {
+      margin-bottom: var(--space-2);
+      font-size: 16px;
+    }
+
+    .state-label {
+      display: inline-flex;
+      margin-bottom: var(--space-3);
+      padding: var(--space-1) var(--space-2);
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-pill);
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-weight: 600;
+    }
+
+    .role-tag {
+      display: inline-flex;
+      padding: var(--space-1) var(--space-2);
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-pill);
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-weight: 600;
+    }
+
+    .demo-panel {
+      padding: var(--space-4);
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background: var(--hope-ivory);
+    }
+
+    .toolbar,
+    .actions,
+    .tabs,
+    .dialog-actions,
+    .heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .toolbar,
+    .heading-row {
+      justify-content: space-between;
+    }
+
+    .toolbar,
+    .tabs {
+      margin-bottom: var(--space-3);
+    }
+
+    .tabs {
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--hope-border);
+    }
+
+    .tab {
+      min-height: 36px;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-white);
+      color: var(--hope-forest);
+      font-weight: 600;
+    }
+
+    .tab[aria-current="page"] {
+      border-color: var(--hope-green-2);
+      background: var(--hope-sage);
+    }
+
+    .button {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: 0 var(--space-4);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .button-primary {
+      background: var(--hope-forest);
+      color: var(--hope-white);
+    }
+
+    .button-secondary {
+      border-color: var(--hope-border);
+      background: var(--hope-white);
+      color: var(--hope-forest);
+    }
+
+    .button:disabled {
+      border-color: var(--hope-border);
+      background: var(--hope-border);
+      color: var(--hope-ink);
+    }
+
+    .small {
+      min-height: 32px;
+      padding: 0 var(--space-3);
+      font-size: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: var(--space-1);
+      margin-top: var(--space-3);
+    }
+
+    .field label {
+      color: var(--hope-ink);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      min-height: 42px;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--hope-green-2);
+      border-radius: var(--radius-sm);
+      background: var(--hope-white);
+      color: var(--hope-ink);
+    }
+
+    .input[readonly],
+    .input:disabled,
+    .select:disabled {
+      border-color: var(--hope-border);
+      background: var(--hope-ivory);
+    }
+
+    [aria-invalid="true"] {
+      border: 2px solid var(--hope-forest);
+      box-shadow: inset 0 0 0 1px var(--hope-gold);
+    }
+
+    .field-error,
+    .form-alert,
+    .blocked-alert {
+      padding: var(--space-2) var(--space-3);
+      border-left: 3px solid var(--hope-gold);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      background: var(--hope-ivory);
+      color: var(--hope-ink);
+      font-size: 13px;
+    }
+
+    .form-alert,
+    .blocked-alert {
+      margin-top: var(--space-3);
+    }
+
+    .blocked-alert strong {
+      display: block;
+      margin-bottom: var(--space-1);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-md);
+      background: var(--hope-white);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: var(--space-2) var(--space-3);
+      border-bottom: 1px solid var(--hope-border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    td:first-child {
+      font-weight: 600;
+    }
+
+    .empty-message {
+      padding: var(--space-5);
+      color: var(--hope-ink);
+      text-align: center;
+    }
+
+    .callout {
+      margin-top: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-left: 3px solid var(--hope-gold);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      background: var(--hope-ivory);
+      color: var(--hope-ink);
+    }
+
+    .mini-table {
+      min-width: 420px;
+      font-size: 12px;
+    }
+
+    .list-toolbar {
+      margin-bottom: var(--space-3);
+    }
+
+    .dialog-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .dialog-mini {
+      min-width: 0;
+      padding: var(--space-3);
+      box-shadow: none;
+    }
+
+    .dialog-mini h4 {
+      margin-bottom: var(--space-2);
+    }
+
+    .dialog-mini p {
+      margin-top: var(--space-2);
+      font-size: 13px;
+    }
+
+    .dialog-actions {
+      justify-content: flex-end;
+      margin-top: var(--space-3);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--hope-border);
+    }
+
+    .dialog-actions .button {
+      min-height: 36px;
+      padding-inline: var(--space-2);
+      font-size: 12px;
+    }
+
+    .restore-success {
+      margin-top: var(--space-2);
+      padding: var(--space-2);
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-size: 12px;
+    }
+
+    .status-chip,
+    .current-tag {
+      display: inline-flex;
+      padding: var(--space-1) var(--space-2);
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-pill);
+      background: var(--hope-sage);
+      color: var(--hope-forest);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .current-tag {
+      border-color: var(--hope-gold);
+      background: var(--hope-ivory);
+      color: var(--hope-ink);
+      font-size: 11px;
+    }
+
+    .overlay-preview {
+      display: grid;
+      min-height: 240px;
+      place-items: center;
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: rgb(20 45 39 / 48%);
+    }
+
+    .overlay-preview .dialog-mini {
+      width: min(100%, 360px);
+      padding: var(--space-5);
+    }
+
+    .redirect-path {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    .path-item {
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--hope-border);
+      border-radius: var(--radius-sm);
+      background: var(--hope-white);
+      color: var(--hope-forest);
+      font-weight: 600;
+    }
+
+    .footer {
+      margin-top: var(--space-10);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--hope-border);
+      color: var(--hope-ink);
+      font: var(--text-caption);
+    }
+
+    @media (max-width: 1100px) {
+      .dialog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .document {
+        padding: var(--space-6) var(--space-3) var(--space-8);
+      }
+
+      .state-grid,
+      .dialog-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .document-header {
+        padding: var(--space-4);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="document">
+    <header class="document-header">
+      <p class="eyebrow">HOPE Inc. ERP · S2-UIX-04</p>
+      <h1>Empty, error, and confirmation states</h1>
+      <p>Customer, Product, and price-history states. All examples use the existing design-system palette, typography, spacing, and component patterns. Red error and destructive treatments are intentionally not used here; see the handoff proposal for a team decision.</p>
+    </header>
+
+    <section class="section" id="empty-lists" data-state="empty-lists" aria-labelledby="empty-heading">
+      <div class="section-heading">
+        <h2 id="empty-heading">1. Empty Customer and Product lists</h2>
+        <p>Same exact list message for an empty table, filters, inactive tab, and User view.</p>
+      </div>
+      <div class="state-grid">
+        <article class="state-card">
+          <span class="state-label">Customer · Admin · truly empty</span>
+          <h3>Customers</h3>
+          <nav class="tabs" aria-label="Customer status filter">
+            <button class="tab" type="button">Active (0)</button><button class="tab" type="button">Inactive (0)</button><button class="tab" type="button" aria-current="page">All (0)</button>
+          </nav>
+          <div class="table-wrap">
+            <table class="mini-table"><thead><tr><th scope="col">Cust No</th><th scope="col">Customer Name</th><th scope="col">Address</th><th scope="col">Pay Terms</th><th scope="col">Status</th><th scope="col">Stamp</th></tr></thead><tbody><tr><td class="empty-message" colspan="6">No customers found.</td></tr></tbody></table>
+          </div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Customer · Admin · search has no result</span>
+          <h3>Customers</h3>
+          <div class="field list-toolbar"><label for="customer-search-empty">Search</label><input class="input" id="customer-search-empty" type="search" value="No matching customer"></div>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Cust No</th><th scope="col">Customer Name</th><th scope="col">Address</th><th scope="col">Pay Terms</th><th scope="col">Status</th><th scope="col">Stamp</th></tr></thead><tbody><tr><td class="empty-message" colspan="6">No customers found.</td></tr></tbody></table></div>
+          <p class="callout">Clear search to see all customers. <button class="button button-secondary small" type="button">Clear search</button></p>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Customer · Admin · Inactive tab</span>
+          <h3>Customers</h3>
+          <nav class="tabs" aria-label="Customer status filter"><button class="tab" type="button">Active (81)</button><button class="tab" type="button" aria-current="page">Inactive (0)</button><button class="tab" type="button">All (81)</button></nav>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Cust No</th><th scope="col">Customer Name</th><th scope="col">Address</th><th scope="col">Pay Terms</th><th scope="col">Status</th><th scope="col">Stamp</th></tr></thead><tbody><tr><td class="empty-message" colspan="6">No customers found.</td></tr></tbody></table></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Customer · User · active-only results</span>
+          <h3>Customers</h3>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Cust No</th><th scope="col">Customer Name</th><th scope="col">Address</th><th scope="col">Pay Terms</th><th scope="col">Actions</th></tr></thead><tbody><tr><td class="empty-message" colspan="5">No customers found.</td></tr></tbody></table></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Product · Admin · truly empty</span>
+          <h3>Products</h3>
+          <nav class="tabs" aria-label="Product status filter"><button class="tab" type="button">Active (0)</button><button class="tab" type="button">Inactive (0)</button><button class="tab" type="button" aria-current="page">All (0)</button></nav>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col">Current price</th><th scope="col">Status</th><th scope="col">Stamp</th></tr></thead><tbody><tr><td class="empty-message" colspan="6">No products found.</td></tr></tbody></table></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Product · Admin · filter has no result</span>
+          <h3>Products</h3>
+          <div class="field list-toolbar"><label for="product-search-empty">Search</label><input class="input" id="product-search-empty" type="search" value="No matching product"></div>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col">Current price</th><th scope="col">Status</th><th scope="col">Stamp</th></tr></thead><tbody><tr><td class="empty-message" colspan="6">No products found.</td></tr></tbody></table></div>
+          <p class="callout">Clear filters to see all products. <button class="button button-secondary small" type="button">Clear search</button></p>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Product · Admin · Inactive tab</span>
+          <h3>Products</h3>
+          <nav class="tabs" aria-label="Product status filter"><button class="tab" type="button">Active (76)</button><button class="tab" type="button" aria-current="page">Inactive (0)</button><button class="tab" type="button">All (76)</button></nav>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col">Current price</th><th scope="col">Status</th><th scope="col">Stamp</th></tr></thead><tbody><tr><td class="empty-message" colspan="6">No products found.</td></tr></tbody></table></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Product · User · active-only results</span>
+          <h3>Products</h3>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col">Current price</th><th scope="col">Actions</th></tr></thead><tbody><tr><td class="empty-message" colspan="5">No products found.</td></tr></tbody></table></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="empty-prices-access" data-state="empty-prices-access" aria-labelledby="empty-prices-heading">
+      <div class="section-heading">
+        <h2 id="empty-prices-heading">2. Empty price history and access redirect</h2>
+        <p>Users see active prices only; price metadata is Admin/Superadmin-only.</p>
+      </div>
+      <div class="state-grid">
+        <article class="state-card">
+          <span class="state-label">Price history · Admin · no price rows</span>
+          <h3>Price history</h3>
+          <p class="caption">AD0001 — Toshiba Canvio 1 TB · ea</p>
+          <nav class="tabs" aria-label="Price status filter"><button class="tab" type="button">Active (0)</button><button class="tab" type="button">Inactive (0)</button><button class="tab" type="button" aria-current="page">All (0)</button><button class="button button-primary small" type="button">Add price</button></nav>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Effective date</th><th scope="col">Unit price</th><th scope="col">Status</th><th scope="col">Stamp</th><th scope="col">Actions</th></tr></thead><tbody><tr><td class="empty-message" colspan="5">No prices found.</td></tr></tbody></table></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Product list · User · current price absent</span>
+          <h3>Product list cell</h3>
+          <div class="table-wrap"><table class="mini-table"><thead><tr><th scope="col">Code</th><th scope="col">Description</th><th scope="col">Unit</th><th scope="col">Current price</th></tr></thead><tbody><tr><td>ZZ0001</td><td>Sample carton</td><td>pkg</td><td>No price</td></tr></tbody></table></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">User · Product module not available</span>
+          <h3>No module error message</h3>
+          <p>The page redirects to the dashboard. No redirect message is displayed by the app.</p>
+          <div class="redirect-path" aria-label="Redirect flow"><span class="path-item">/product</span><span aria-hidden="true">→</span><span class="path-item">/user-dashboard</span></div>
+          <p class="caption">Customer module follows the same access redirect.</p>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Loading and refresh</span>
+          <h3>List and history loading</h3>
+          <p class="callout" role="status">Loading customers...</p>
+          <p class="callout" role="status">Loading products...</p>
+          <p class="callout" role="status">Loading prices...</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="validation" data-state="validation" aria-labelledby="validation-heading">
+      <div class="section-heading">
+        <h2 id="validation-heading">3. Field validation and saving</h2>
+        <p>Use the actual field message beneath its invalid control; associate it with aria-describedby.</p>
+      </div>
+      <div class="state-grid">
+        <article class="state-card">
+          <span class="state-label">Customer · required and length limits</span>
+          <h3>Add customer</h3>
+          <div class="field"><label for="customer-name-required">Customer Name</label><input class="input" id="customer-name-required" aria-invalid="true" aria-describedby="customer-name-required-error" value=""><p class="field-error" id="customer-name-required-error" role="alert">Enter a customer name.</p></div>
+          <div class="field"><label for="customer-name-long">Customer Name</label><input class="input" id="customer-name-long" aria-invalid="true" aria-describedby="customer-name-long-error" value="Globus Medical Holdings"><p class="field-error" id="customer-name-long-error" role="alert">Customer Name must be 20 characters or fewer.</p></div>
+          <div class="field"><label for="customer-address-required">Address</label><input class="input" id="customer-address-required" aria-invalid="true" aria-describedby="customer-address-required-error" value=""><p class="field-error" id="customer-address-required-error" role="alert">Enter an address.</p></div>
+          <div class="field"><label for="customer-address-long">Address</label><input class="input" id="customer-address-long" aria-invalid="true" aria-describedby="customer-address-long-error" value="2560 General Armistead Avenue, Building 4, Audubon"><p class="field-error" id="customer-address-long-error" role="alert">Address must be 50 characters or fewer.</p></div>
+          <div class="field"><label for="customer-address-invalid">Address</label><input class="input" id="customer-address-invalid" aria-invalid="true" aria-describedby="customer-address-invalid-error" value="@@@"><p class="field-error" id="customer-address-invalid-error" role="alert">Enter a valid address.</p></div>
+          <div class="field"><label for="customer-terms-required">Pay Terms</label><select class="select" id="customer-terms-required" aria-invalid="true" aria-describedby="customer-terms-error"><option selected>Select pay terms</option><option>COD</option><option>30D</option><option>45D</option></select><p class="field-error" id="customer-terms-error" role="alert">Select COD, 30D, or 45D for Pay Terms.</p></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Product · description and unit</span>
+          <h3>Add product</h3>
+          <div class="field"><label for="product-description-required">Product description</label><input class="input focus-preview" id="product-description-required" aria-invalid="true" aria-describedby="product-description-required-error" value=""><p class="field-error" id="product-description-required-error" role="alert">Enter a product description.</p></div>
+          <div class="field"><label for="product-description-long">Product description</label><input class="input" id="product-description-long" aria-invalid="true" aria-describedby="product-description-long-error" value="Toshiba Canvio Portable External Drive 1 TB"><p class="field-error" id="product-description-long-error" role="alert">Product description must be 30 characters or fewer.</p></div>
+          <div class="field"><label for="product-unit-invalid">Unit</label><select class="select" id="product-unit-invalid" aria-invalid="true" aria-describedby="product-unit-error"><option selected>Select unit</option><option>pc</option><option>ea</option><option>mtr</option><option>pkg</option><option>ltr</option></select><p class="field-error" id="product-unit-error" role="alert">Select a valid unit.</p></div>
+          <p class="caption">Focus preview: first invalid field receives focus after submit.</p>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Price · date and amount</span>
+          <h3>Add price</h3>
+          <div class="field"><label for="price-date-invalid">Effective date</label><input class="input" id="price-date-invalid" type="date" aria-invalid="true" aria-describedby="price-date-error"><p class="field-error" id="price-date-error" role="alert">Enter a valid effective date.</p></div>
+          <div class="field"><label for="price-zero">Unit price</label><input class="input" id="price-zero" type="number" value="0" aria-invalid="true" aria-describedby="price-zero-error"><p class="field-error" id="price-zero-error" role="alert">Enter a unit price greater than 0 with no more than 2 decimal places.</p></div>
+          <div class="field"><label for="price-negative">Unit price</label><input class="input" id="price-negative" type="number" value="-2.10" aria-invalid="true" aria-describedby="price-negative-error"><p class="field-error" id="price-negative-error" role="alert">Enter a unit price greater than 0 with no more than 2 decimal places.</p></div>
+          <div class="field"><label for="price-precision">Unit price</label><input class="input" id="price-precision" type="number" value="58.001" aria-invalid="true" aria-describedby="price-precision-error"><p class="field-error" id="price-precision-error" role="alert">Enter a unit price greater than 0 with no more than 2 decimal places.</p></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Busy and retry</span>
+          <h3>Form save failed</h3>
+          <p class="callout" role="alert">Unable to save customer. Please try again.</p>
+          <div class="actions"><button class="button button-secondary" type="button">Try again</button><button class="button button-primary" type="button" disabled>Saving...</button></div>
+          <p class="caption">Keep the entered field values and focus in the dialog while retrying.</p>
+          <p class="form-alert" role="alert">Unable to save product. Please try again.</p>
+          <p class="form-alert" role="alert">Unable to add price. Please try again.</p>
+          <p class="caption">Edit price network failure: Unable to update price. Please try again.</p>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Duplicate effective date</span>
+          <h3>Price form error</h3>
+          <div class="field"><label for="duplicate-active-date">Effective date</label><input class="input" id="duplicate-active-date" type="date" value="2026-12-01" aria-invalid="true" aria-describedby="duplicate-active-error"><p class="field-error" id="duplicate-active-error" role="alert">This product already has a price for that date.</p></div>
+          <div class="field"><label for="duplicate-inactive-date">Effective date</label><input class="input" id="duplicate-inactive-date" type="date" value="2026-12-01" aria-invalid="true" aria-describedby="duplicate-inactive-error"><p class="field-error" id="duplicate-inactive-error" role="alert">An inactive price already exists for that date. Ask an Admin to restore it.</p></div>
+        </article>
+        <article class="state-card">
+          <span class="state-label">403 · protected request</span>
+          <h3>Permission denied</h3>
+          <p class="form-alert" role="alert">You do not have permission to perform this customer action.</p>
+          <p class="form-alert" role="alert">You do not have permission to perform this product action.</p>
+          <p class="form-alert" role="alert">You are not authorized to add prices.</p>
+          <p class="form-alert" role="alert">Only Admin or Superadmin can restore prices.</p>
+          <p class="caption">Show this response even if the corresponding action was hidden in the UI.</p>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Generated identifier collision</span>
+          <h3>Retry limit reached</h3>
+          <p class="form-alert" role="alert">Unable to assign a unique customer number after 5 attempts. Please try again.</p>
+          <p class="form-alert" role="alert">Unable to assign a unique product code. Please try again.</p>
+        </article>
+        <article class="state-card">
+          <span class="state-label">Server-side validation</span>
+          <h3>Action and request feedback</h3>
+          <p class="form-alert" role="alert">Check the effective date and unit price and try again.</p>
+          <p class="caption">Keep values in place; associate field errors with the matching control and use an alert for form-level errors.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="confirm-delete" data-state="confirm-delete" aria-labelledby="delete-heading">
+      <div class="section-heading">
+        <h2 id="delete-heading">4. Confirm-delete states</h2>
+        <p>Cancel is the safe focused default. Each action includes default, busy, error, and blocked states where applicable.</p>
+      </div>
+      <article class="state-card">
+        <span class="state-label">Customer delete · authorized Admin or User with customer.delete</span>
+        <h3>Delete customer</h3>
+        <div class="dialog-grid">
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="customer-delete-default">
+            <span class="caption">Default</span><h4 id="customer-delete-default">Delete customer?</h4>
+            <p>C0001 Globus Medical, Inc will be marked inactive. An Admin can restore it later.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete customer</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="customer-delete-busy">
+            <span class="caption">Busy</span><h4 id="customer-delete-busy">Delete customer?</h4>
+            <p>C0001 Globus Medical, Inc will be marked inactive. An Admin can restore it later.</p>
+            <div class="dialog-actions"><button class="button button-secondary" type="button" disabled>Cancel</button><button class="button button-primary" type="button" disabled>Saving...</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="customer-delete-error">
+            <span class="caption">Error / blocked</span><h4 id="customer-delete-error">Delete customer?</h4>
+            <p>C0001 Globus Medical, Inc will be marked inactive. An Admin can restore it later.</p>
+            <p class="blocked-alert" role="alert" aria-live="assertive">This customer still has active sales and cannot be deleted.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete customer</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="customer-delete-failure">
+            <span class="caption">Request failed</span><h4 id="customer-delete-failure">Delete customer?</h4>
+            <p>C0001 Globus Medical, Inc will be marked inactive. An Admin can restore it later.</p>
+            <p class="form-alert" role="alert">Unable to delete customer. Please try again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete customer</button></div>
+          </section>
+        </div>
+      </article>
+      <article class="state-card" style="margin-top: var(--space-4)">
+        <span class="state-label">Product delete · user with product.delete; Admin/Superadmin bypass</span>
+        <h3>Delete product</h3>
+        <div class="dialog-grid">
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="product-delete-default">
+            <span class="caption">Default</span><h4 id="product-delete-default">Delete product?</h4>
+            <p>AD0001 Toshiba Canvio 1 TB will be marked inactive. An Admin can restore it later.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete product</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="product-delete-busy">
+            <span class="caption">Busy</span><h4 id="product-delete-busy">Delete product?</h4>
+            <p>AD0001 Toshiba Canvio 1 TB will be marked inactive. An Admin can restore it later.</p>
+            <div class="dialog-actions"><button class="button button-secondary" type="button" disabled>Cancel</button><button class="button button-primary" type="button" disabled>Saving...</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="product-delete-blocked">
+            <span class="caption">Blocked</span><h4 id="product-delete-blocked">Delete product?</h4>
+            <p class="blocked-alert" role="alert" aria-live="assertive"><strong>Deletion blocked</strong>This product still has active prices or sales. Remove them first.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button" disabled>Delete product</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="product-delete-error">
+            <span class="caption">Request failed</span><h4 id="product-delete-error">Delete product?</h4>
+            <p class="form-alert" role="alert">Unable to delete product. Please try again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete product</button></div>
+          </section>
+        </div>
+      </article>
+      <article class="state-card" style="margin-top: var(--space-4)">
+        <span class="state-label">Price delete · user with product.price.delete; product must be active</span>
+        <h3>Delete price</h3>
+        <div class="dialog-grid">
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="price-delete-default">
+            <span class="caption">Default</span><h4 id="price-delete-default">Delete price?</h4>
+            <p>AD0001 · Toshiba Canvio 1 TB · $58.00 effective 2010-08-16 will be marked inactive.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete price</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="price-delete-busy">
+            <span class="caption">Busy</span><h4 id="price-delete-busy">Delete price?</h4>
+            <p>AD0001 · $58.00 effective 2010-08-16 will be marked inactive.</p>
+            <div class="dialog-actions"><button class="button button-secondary" type="button" disabled>Cancel</button><button class="button button-primary" type="button" disabled>Saving...</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="price-delete-error">
+            <span class="caption">Error</span><h4 id="price-delete-error">Delete price?</h4>
+            <p class="form-alert" role="alert">Unable to delete price. Please try again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete price</button></div>
+          </section>
+          <section class="dialog-mini">
+            <span class="caption">Success</span><h4>Deleted</h4>
+            <p class="restore-success" role="status">Price marked inactive.</p>
+            <p class="caption">Refresh price history and the Product current-price list.</p>
+          </section>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="restore" data-state="restore" aria-labelledby="restore-heading">
+      <div class="section-heading">
+        <h2 id="restore-heading">5. Restore states</h2>
+        <p>Admin and Superadmin only. Keep the confirmation, server error, and result message explicit.</p>
+      </div>
+      <article class="state-card">
+        <span class="state-label">Customer restore · Admin / Superadmin</span>
+        <h3>Restore customer</h3>
+        <div class="dialog-grid">
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="customer-restore-default">
+            <span class="caption">Default</span><h4 id="customer-restore-default">Restore customer?</h4>
+            <p>Restore C0002 RF Industries, Inc? It will become active again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-primary" type="button">Restore customer</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="customer-restore-busy">
+            <span class="caption">Busy</span><h4 id="customer-restore-busy">Restore customer?</h4>
+            <p>Restore C0002 RF Industries, Inc? It will become active again.</p>
+            <div class="dialog-actions"><button class="button button-secondary" type="button" disabled>Cancel</button><button class="button button-primary" type="button" disabled>Saving...</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="customer-restore-error">
+            <span class="caption">Error</span><h4 id="customer-restore-error">Restore customer?</h4>
+            <p class="form-alert" role="alert">Unable to restore customer. Please try again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-primary" type="button">Restore customer</button></div>
+          </section>
+          <section class="dialog-mini">
+            <span class="caption">Success</span><h4>Restored</h4>
+            <p class="restore-success" role="status">Customer restored.</p>
+          </section>
+        </div>
+      </article>
+      <article class="state-card" style="margin-top: var(--space-4)">
+        <span class="state-label">Product restore · Admin / Superadmin</span>
+        <h3>Restore product</h3>
+        <div class="dialog-grid">
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="product-restore-default">
+            <span class="caption">Default</span><h4 id="product-restore-default">Restore product?</h4>
+            <p>Restore AD0002 WD Ultra 1TB? It will become active again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-primary" type="button">Restore product</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="product-restore-busy">
+            <span class="caption">Busy</span><h4 id="product-restore-busy">Restore product?</h4>
+            <p>Restore AD0002 WD Ultra 1TB? It will become active again.</p>
+            <div class="dialog-actions"><button class="button button-secondary" type="button" disabled>Cancel</button><button class="button button-primary" type="button" disabled>Saving...</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="product-restore-error">
+            <span class="caption">Error</span><h4 id="product-restore-error">Restore product?</h4>
+            <p class="form-alert" role="alert">Unable to restore product. Please try again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-primary" type="button">Restore product</button></div>
+          </section>
+          <section class="dialog-mini">
+            <span class="caption">Success</span><h4>Restored</h4>
+            <p class="restore-success" role="status">Product restored.</p>
+          </section>
+        </div>
+      </article>
+      <article class="state-card" style="margin-top: var(--space-4)">
+        <span class="state-label">Price restore · Admin / Superadmin; product must be active</span>
+        <h3>Restore price</h3>
+        <div class="dialog-grid">
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="price-restore-default">
+            <span class="caption">Default</span><h4 id="price-restore-default">Restore price?</h4>
+            <p>Restore the price effective 2026-12-01? It will become active again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-primary" type="button">Restore price</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="price-restore-busy">
+            <span class="caption">Busy</span><h4 id="price-restore-busy">Restore price?</h4>
+            <p>Restore the price effective 2026-12-01? It will become active again.</p>
+            <div class="dialog-actions"><button class="button button-secondary" type="button" disabled>Cancel</button><button class="button button-primary" type="button" disabled>Saving...</button></div>
+          </section>
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="price-restore-error">
+            <span class="caption">Error</span><h4 id="price-restore-error">Restore price?</h4>
+            <p class="form-alert" role="alert">Unable to restore price. Please try again.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-primary" type="button">Restore price</button></div>
+          </section>
+          <section class="dialog-mini">
+            <span class="caption">Success</span><h4>Restored</h4>
+            <p class="restore-success" role="status">Price restored.</p>
+            <p class="caption">Refresh price history and the Product current-price list.</p>
+          </section>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="contrast" data-state="contrast" aria-labelledby="contrast-heading">
+      <div class="section-heading">
+        <h2 id="contrast-heading">6. Dialog backdrop and built palette</h2>
+        <p>The alpha treatment uses the existing Sidebar color; proposed token changes are documented separately.</p>
+      </div>
+      <article class="state-card">
+        <span class="state-label">Backdrop preview</span>
+        <div class="overlay-preview">
+          <section class="dialog-mini" role="dialog" aria-modal="true" aria-labelledby="backdrop-dialog-title">
+            <h4 id="backdrop-dialog-title">Delete product?</h4>
+            <p>AD0001 Toshiba Canvio 1 TB will be marked inactive. An Admin can restore it later.</p>
+            <div class="dialog-actions"><button class="button button-secondary focus-preview" type="button">Cancel</button><button class="button button-secondary" type="button">Delete product</button></div>
+          </section>
+        </div>
+        <p class="caption">Dialog body remains white with Ink/Forest text; backdrop carries no text.</p>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <p>Static, self-contained state reference. Buttons and inputs are illustrative only; no JavaScript or remote assets are used.</p>
+    </footer>
+  </main>
+</body>
+</html>

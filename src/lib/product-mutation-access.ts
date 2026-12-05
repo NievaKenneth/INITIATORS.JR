@@ -4,7 +4,10 @@ import { getWorkspaceModuleAccess } from "@/lib/workspace";
 import { hasRight } from "@/lib/rights";
 import { getCurrentAppUser, type AppUser } from "@/lib/supabase/profile";
 
-export type ProductMutationRight = "product.add" | "product.edit";
+export type ProductMutationRight =
+  | "product.add"
+  | "product.edit"
+  | "product.delete";
 
 type ProductMutationAccess =
   | { actor: AppUser; error: null }
@@ -39,6 +42,24 @@ async function getActiveProductActor(): Promise<ProductMutationAccess> {
   }
 
   return { actor: appUser, error: null };
+}
+
+export async function getProductAdminAccess(): Promise<ProductMutationAccess> {
+  const access = await getActiveProductActor();
+  if (!access.actor) {
+    return access;
+  }
+  if (!["admin", "superadmin"].includes(access.actor.role_code)) {
+    return {
+      actor: null,
+      error: {
+        status: 403,
+        message: "Only Admin or Superadmin can restore products.",
+      },
+    };
+  }
+
+  return access;
 }
 
 export async function getProductMutationAccess(

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
 import ProductFormDialog from "@/features/products/ProductFormDialog";
+import ProductStatusAction from "@/features/products/ProductStatusAction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
@@ -339,10 +340,12 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
     appUser.role_code === "admin" || appUser.role_code === "superadmin";
   let canAdd = isAdmin;
   let canEdit = isAdmin;
+  let canDelete = isAdmin;
   if (!isAdmin) {
-    [canAdd, canEdit] = await Promise.all([
+    [canAdd, canEdit, canDelete] = await Promise.all([
       hasRight(appUser.user_id, "product.add"),
       hasRight(appUser.user_id, "product.edit"),
+      hasRight(appUser.user_id, "product.delete"),
     ]);
   }
   const params = await searchParams;
@@ -482,7 +485,7 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                         <th className="px-4 py-3" scope="col">Stamp</th>
                       </>
                     ) : null}
-                    {canEdit ? (
+                    {canEdit || canDelete || isAdmin ? (
                       <th className="px-4 py-3" scope="col">Actions</th>
                     ) : null}
                   </tr>
@@ -492,7 +495,10 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                     <tr>
                       <td
                         className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                        colSpan={(isAdmin ? 6 : 4) + (canEdit ? 1 : 0)}
+                        colSpan={
+                          (isAdmin ? 6 : 4) +
+                          (canEdit || canDelete || isAdmin ? 1 : 0)
+                        }
                       >
                         No products found.
                       </td>
@@ -525,19 +531,36 @@ async function ProductPageContent({ searchParams }: ProductPageProps) {
                               <td className="px-4 py-3">{row.stamp ?? ""}</td>
                             </>
                           ) : null}
-                          {canEdit ? (
+                          {canEdit || canDelete || isAdmin ? (
                             <td className="px-4 py-3">
                               {inactive ? (
-                                <span className="text-hope-ink/70">—</span>
+                                isAdmin ? (
+                                  <ProductStatusAction
+                                    action="restore"
+                                    prodcode={row.prodcode}
+                                    description={row.description}
+                                  />
+                                ) : null
                               ) : (
-                                <ProductFormDialog
-                                  mode="edit"
-                                  product={{
-                                    prodcode: row.prodcode,
-                                    description: row.description,
-                                    unit: row.unit,
-                                  }}
-                                />
+                                <div className="flex flex-wrap gap-2">
+                                  {canEdit ? (
+                                    <ProductFormDialog
+                                      mode="edit"
+                                      product={{
+                                        prodcode: row.prodcode,
+                                        description: row.description,
+                                        unit: row.unit,
+                                      }}
+                                    />
+                                  ) : null}
+                                  {canDelete ? (
+                                    <ProductStatusAction
+                                      action="delete"
+                                      prodcode={row.prodcode}
+                                      description={row.description}
+                                    />
+                                  ) : null}
+                                </div>
                               )}
                             </td>
                           ) : null}

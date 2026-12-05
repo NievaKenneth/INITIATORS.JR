@@ -9,6 +9,7 @@ import ProductStatusAction from "@/features/products/ProductStatusAction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
+import { getCurrentProductPrices } from "@/lib/product-current-price";
 import {
   getWorkspaceModuleAccess,
   type WorkspaceModuleAccess,
@@ -251,40 +252,20 @@ async function addCurrentPrices(
     return [];
   }
 
-  const asOfDate = new Date().toISOString().slice(0, 10);
-  const { data: priceRows, error } = await admin
-    .from("pricehist_active")
-    .select("prodcode, effdate, unitprice")
-    .in(
-      "prodcode",
-      products.map(({ prodcode }) => prodcode),
-    )
-    .lte("effdate", asOfDate)
-    .order("effdate", { ascending: false });
-
-  if (error) {
+  const result = await getCurrentProductPrices(
+    admin,
+    products.map(({ prodcode }) => prodcode),
+  );
+  if (result.error) {
     console.error("Unable to load current product prices.", {
-      code: error.code,
+      code: result.error.code,
     });
     throw new Error("Unable to load current product prices.");
-  }
-  if (!priceRows) {
-    throw new Error("Product price query returned no result.");
-  }
-
-  const currentPrices = new Map<string, number | null>();
-  for (const price of priceRows) {
-    if (!currentPrices.has(price.prodcode)) {
-      currentPrices.set(
-        price.prodcode,
-        price.unitprice === null ? null : Number(price.unitprice),
-      );
-    }
   }
 
   return products.map((product) => ({
     ...product,
-    currentPrice: currentPrices.get(product.prodcode) ?? null,
+    currentPrice: result.prices.get(product.prodcode)?.unitprice ?? null,
   }));
 }
 

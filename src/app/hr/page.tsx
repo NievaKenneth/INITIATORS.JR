@@ -1217,7 +1217,14 @@ async function DepartmentPageContent({
                             <td className="px-4 py-3 font-medium text-hope-forest">
                               {row.empno}
                             </td>
-                            <td className="px-4 py-3">{row.lastname ?? ""}</td>
+                            <td className="px-4 py-3">
+                              <Link
+                                className="font-medium text-hope-green-2 underline underline-offset-2 hover:text-hope-forest"
+                                href={`/hr/employees/${encodeURIComponent(row.empno)}`}
+                              >
+                                {row.lastname ?? ""}
+                              </Link>
+                            </td>
                             <td className="px-4 py-3">{row.firstname ?? ""}</td>
                             <td className="px-4 py-3">{row.gender ?? "—"}</td>
                             <td className="px-4 py-3">{row.hiredate ?? "—"}</td>

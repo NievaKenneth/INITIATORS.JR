@@ -8,6 +8,7 @@ export type EmployeeInputErrors = Partial<
   Record<EmployeeInputField, string>
 >;
 export type EmployeeGender = "M" | "F";
+export type EmployeeSeparationInputErrors = { sepdate?: string };
 
 export type EmployeeInput = {
   lastname: string;
@@ -20,6 +21,11 @@ export type EmployeeInput = {
 type EmployeeInputResult =
   | { value: EmployeeInput; errors: null }
   | { value: null; errors: EmployeeInputErrors }
+  | null;
+
+type EmployeeSeparationInputResult =
+  | { value: string | null; errors: null }
+  | { value: null; errors: EmployeeSeparationInputErrors }
   | null;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -36,6 +42,26 @@ function isRealDate(value: string) {
     !Number.isNaN(date.getTime()) &&
     date.toISOString().slice(0, 10) === value
   );
+}
+
+export function parseEmployeeSeparationInput(
+  body: unknown,
+): EmployeeSeparationInputResult {
+  if (!isRecord(body) || !("sepdate" in body)) {
+    return null;
+  }
+
+  if (body.sepdate === null) {
+    return { value: null, errors: null };
+  }
+  if (typeof body.sepdate !== "string" || !isRealDate(body.sepdate)) {
+    return {
+      value: null,
+      errors: { sepdate: "Enter a valid separation date." },
+    };
+  }
+
+  return { value: body.sepdate, errors: null };
 }
 
 export function parseEmployeeInput(body: unknown): EmployeeInputResult {

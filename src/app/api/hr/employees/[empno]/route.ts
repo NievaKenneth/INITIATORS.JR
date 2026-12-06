@@ -112,3 +112,55 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
   return jsonResponse({ message: "Employee updated." }, 200);
 }
+
+export async function DELETE(_request: Request, { params }: RouteContext) {
+  const access = await getEmployeeMutationAccess(
+    "humanResources.employee.delete",
+  );
+  if (!access.actor) {
+    return jsonResponse({ message: access.error.message }, access.error.status);
+  }
+
+  const { empno } = await params;
+  if (!isEmployeeNumber(empno)) {
+    return jsonResponse({ message: "Active employee not found." }, 404);
+  }
+
+  const { error } = await createAdminClient().rpc("employee_soft_delete", {
+    p_actor_user_id: access.actor.user_id,
+    p_empno: empno,
+  });
+
+  if (
+    error?.code === "P0001" &&
+    /^Cannot delete employee row: \d+ active related record\(s\) still exist\.$/.test(
+      error.message,
+    )
+  ) {
+    return jsonResponse({ message: error.message }, 409);
+  }
+  if (error?.code === "P0002") {
+    return jsonResponse(
+      { message: "Employee is already inactive or no longer exists." },
+      409,
+    );
+  }
+  if (error?.code === "42501") {
+    return jsonResponse(
+      { message: "You are not authorized to delete this employee." },
+      403,
+    );
+  }
+  if (error?.code === "22023") {
+    return jsonResponse({ message: "Invalid employee number." }, 400);
+  }
+  if (error) {
+    console.error("Unable to delete employee.", { code: error.code });
+    return jsonResponse(
+      { message: "Unable to delete employee. Please try again." },
+      500,
+    );
+  }
+
+  return jsonResponse({ message: "Employee marked inactive." }, 200);
+}

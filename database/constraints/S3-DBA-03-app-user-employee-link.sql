@@ -62,15 +62,22 @@ COMMIT;
 
 -- Verification: should return the foreign-key definition.
 SELECT
-    constraint_name,
-    table_name,
-    column_name,
-    foreign_table_name,
-    foreign_column_name
-FROM information_schema.key_column_usage
-WHERE constraint_schema = 'public'
-  AND table_name = 'app_user'
-  AND constraint_name = 'app_user_empno_fkey';
+    tc.constraint_name,
+    tc.table_name,
+    kcu.column_name,
+    ccu.table_name AS foreign_table_name,
+    ccu.column_name AS foreign_column_name
+FROM information_schema.table_constraints AS tc
+JOIN information_schema.key_column_usage AS kcu
+    ON tc.constraint_name = kcu.constraint_name
+   AND tc.constraint_schema = kcu.constraint_schema
+JOIN information_schema.constraint_column_usage AS ccu
+    ON tc.constraint_name = ccu.constraint_name
+   AND tc.constraint_schema = ccu.constraint_schema
+WHERE tc.constraint_type = 'FOREIGN KEY'
+  AND tc.constraint_schema = 'public'
+  AND tc.table_name = 'app_user'
+  AND tc.constraint_name = 'app_user_empno_fkey';
 
 -- Verification: should return no rows.
 SELECT

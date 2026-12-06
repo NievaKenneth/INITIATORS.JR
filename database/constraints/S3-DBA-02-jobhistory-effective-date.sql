@@ -21,7 +21,7 @@ BEGIN
         RAISE EXCEPTION
             'Cannot add job history validation: duplicate active effective dates already exist for an employee.';
     END IF;
-END
+END;
 $$;
 
 -- Enforce one active job history record per employee and effective date.

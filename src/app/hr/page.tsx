@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
 import DepartmentFormDialog from "@/features/departments/DepartmentFormDialog";
 import DepartmentStatusAction from "@/features/departments/DepartmentStatusAction";
+import JobFormDialog from "@/features/jobs/JobFormDialog";
+import JobStatusAction from "@/features/jobs/JobStatusAction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
@@ -14,11 +16,13 @@ import {
 } from "@/lib/workspace";
 
 type StatusFilter = "all" | "active" | "inactive";
+type HrTab = "departments" | "jobs";
 type SearchParam = string | string[] | undefined;
 
 type DepartmentSearchParams = {
   q?: SearchParam;
   status?: SearchParam;
+  tab?: SearchParam;
 };
 
 type DepartmentPageProps = {
@@ -38,6 +42,19 @@ type DepartmentCounts = {
   all: number;
 };
 
+type JobRow = {
+  jobcode: string;
+  jobdesc: string | null;
+  is_deleted?: boolean;
+  stamp?: string | null;
+};
+
+type JobCounts = {
+  active: number;
+  inactive: number;
+  all: number;
+};
+
 function firstValue(value: SearchParam) {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
@@ -46,24 +63,42 @@ function getStatusFilter(value: string): StatusFilter {
   return value === "active" || value === "inactive" ? value : "all";
 }
 
-function buildSearchFilter(search: string) {
+function buildSearchFilter(search: string, columns: string[]) {
   const escaped = search
     .replace(/[\r\n]/g, " ")
     .replace(/\\/g, "\\\\")
     .replace(/"/g, '\\"');
   const pattern = `"%${escaped}%"`;
 
-  return ["deptcode", "deptname"]
+  return columns
     .map((column) => `${column}.ilike.${pattern}`)
     .join(",");
 }
 
-function buildStatusHref(status: StatusFilter, search: string) {
+function buildStatusHref(tab: HrTab, status: StatusFilter, search: string) {
   const params = new URLSearchParams();
+  params.set("tab", tab);
   if (search) {
     params.set("q", search);
   }
   params.set("status", status);
+  return `/hr?${params.toString()}`;
+}
+
+function buildTabHref(
+  tab: HrTab,
+  search: string,
+  status: StatusFilter,
+  isAdmin: boolean,
+) {
+  const params = new URLSearchParams();
+  params.set("tab", tab);
+  if (search) {
+    params.set("q", search);
+  }
+  if (isAdmin) {
+    params.set("status", status);
+  }
   return `/hr?${params.toString()}`;
 }
 
@@ -90,6 +125,34 @@ async function getDepartmentCount(
   }
   if (count === null) {
     throw new Error("Department count was not returned.");
+  }
+
+  return count;
+}
+
+async function getJobCount(
+  admin: ReturnType<typeof createAdminClient>,
+  searchFilter: string | null,
+  isDeleted?: boolean,
+) {
+  let query = admin
+    .from("job")
+    .select("jobcode", { count: "exact", head: true });
+
+  if (isDeleted !== undefined) {
+    query = query.eq("is_deleted", isDeleted);
+  }
+  if (searchFilter) {
+    query = query.or(searchFilter);
+  }
+
+  const { count, error } = await query;
+  if (error) {
+    console.error("Unable to count jobs.", { code: error.code });
+    throw new Error("Unable to count jobs.");
+  }
+  if (count === null) {
+    throw new Error("Job count was not returned.");
   }
 
   return count;
@@ -212,6 +275,123 @@ async function getActiveDepartments(
   return data;
 }
 
+async function getAdminJobs(
+  admin: ReturnType<typeof createAdminClient>,
+  searchFilter: string | null,
+  status: StatusFilter,
+): Promise<JobRow[]> {
+  let query = admin
+    .from("job")
+    .select("jobcode, jobdesc, is_deleted, stamp")
+    .order("jobcode");
+
+  if (status === "active") {
+    query = query.eq("is_deleted", false);
+  } else if (status === "inactive") {
+    query = query.eq("is_deleted", true);
+  }
+  if (searchFilter) {
+    query = query.or(searchFilter);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("Unable to load jobs.", { code: error.code });
+    throw new Error("Unable to load jobs.");
+  }
+  if (!data) {
+    throw new Error("Job query returned no result.");
+  }
+
+  const stampActorIds = Array.from(
+    new Set(
+      data.flatMap(({ stamp }) => {
+        const match = stamp
+          ? /^(\S+\s+)([0-9a-f]{32})(?=\s|$)/i.exec(stamp)
+          : null;
+        if (!match) {
+          return [];
+        }
+
+        return [
+          match[2].replace(
+            /^([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})$/i,
+            "$1-$2-$3-$4-$5",
+          ),
+        ];
+      }),
+    ),
+  );
+
+  const stampNames = new Map<string, string>();
+  if (stampActorIds.length > 0) {
+    const { data: users, error: usersError } = await admin
+      .from("app_user")
+      .select("user_id, first_name, last_name")
+      .in("user_id", stampActorIds);
+
+    if (usersError) {
+      console.error("Unable to load job stamp names.", {
+        code: usersError.code,
+      });
+      throw new Error("Unable to load job stamp names.");
+    }
+
+    for (const user of users ?? []) {
+      stampNames.set(
+        user.user_id.replace(/-/g, "").toLowerCase(),
+        `${user.first_name} ${user.last_name}`.trim(),
+      );
+    }
+  }
+
+  return data.map((row) => {
+    if (!row.stamp) {
+      return row;
+    }
+
+    const match = /^(\S+\s+)([0-9a-f]{32})(?=\s|$)/i.exec(row.stamp);
+    if (!match) {
+      return row;
+    }
+
+    const displayName = stampNames.get(match[2].toLowerCase());
+    if (!displayName) {
+      return row;
+    }
+
+    return {
+      ...row,
+      stamp: `${match[1]}${displayName}${row.stamp.slice(match[0].length)}`,
+    };
+  });
+}
+
+async function getActiveJobs(
+  admin: ReturnType<typeof createAdminClient>,
+  searchFilter: string | null,
+): Promise<JobRow[]> {
+  let query = admin
+    .from("job_active")
+    .select("jobcode, jobdesc")
+    .order("jobcode");
+
+  if (searchFilter) {
+    query = query.or(searchFilter);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.error("Unable to load active jobs.", { code: error.code });
+    throw new Error("Unable to load active jobs.");
+  }
+  if (!data) {
+    throw new Error("Active job query returned no result.");
+  }
+
+  return data;
+}
+
 export default function DepartmentPage({ searchParams }: DepartmentPageProps) {
   return (
     <Suspense
@@ -259,12 +439,20 @@ async function DepartmentPageContent({
     redirect("/user-dashboard");
   }
 
+  const params = await searchParams;
+  const tab: HrTab = firstValue(params.tab) === "jobs" ? "jobs" : "departments";
   const isAdmin =
     appUser.role_code === "admin" || appUser.role_code === "superadmin";
   let canAdd = isAdmin;
   let canEdit = isAdmin;
   let canDelete = isAdmin;
-  if (!isAdmin) {
+  if (!isAdmin && tab === "jobs") {
+    [canAdd, canEdit, canDelete] = await Promise.all([
+      hasRight(appUser.user_id, "humanResources.job.add"),
+      hasRight(appUser.user_id, "humanResources.job.edit"),
+      hasRight(appUser.user_id, "humanResources.job.delete"),
+    ]);
+  } else if (!isAdmin) {
     [canAdd, canEdit, canDelete] = await Promise.all([
       hasRight(appUser.user_id, "humanResources.department.add"),
       hasRight(appUser.user_id, "humanResources.department.edit"),
@@ -272,25 +460,47 @@ async function DepartmentPageContent({
     ]);
   }
 
-  const params = await searchParams;
   const search = firstValue(params.q).trim();
   const status = isAdmin ? getStatusFilter(firstValue(params.status)) : "active";
-  const searchFilter = search ? buildSearchFilter(search) : null;
+  const searchFilter = search
+    ? buildSearchFilter(
+        search,
+        tab === "jobs" ? ["jobcode", "jobdesc"] : ["deptcode", "deptname"],
+      )
+    : null;
   const admin = createAdminClient();
 
-  let counts: DepartmentCounts | null = null;
+  let counts: DepartmentCounts | JobCounts | null = null;
   if (isAdmin) {
-    const [active, inactive, all] = await Promise.all([
-      getDepartmentCount(admin, searchFilter, false),
-      getDepartmentCount(admin, searchFilter, true),
-      getDepartmentCount(admin, searchFilter),
-    ]);
-    counts = { active, inactive, all };
+    if (tab === "jobs") {
+      const [active, inactive, all] = await Promise.all([
+        getJobCount(admin, searchFilter, false),
+        getJobCount(admin, searchFilter, true),
+        getJobCount(admin, searchFilter),
+      ]);
+      counts = { active, inactive, all };
+    } else {
+      const [active, inactive, all] = await Promise.all([
+        getDepartmentCount(admin, searchFilter, false),
+        getDepartmentCount(admin, searchFilter, true),
+        getDepartmentCount(admin, searchFilter),
+      ]);
+      counts = { active, inactive, all };
+    }
   }
 
-  const rows = isAdmin
-    ? await getAdminDepartments(admin, searchFilter, status)
-    : await getActiveDepartments(admin, searchFilter);
+  const departments: DepartmentRow[] =
+    tab === "departments"
+      ? isAdmin
+        ? await getAdminDepartments(admin, searchFilter, status)
+        : await getActiveDepartments(admin, searchFilter)
+      : [];
+  const jobs: JobRow[] =
+    tab === "jobs"
+      ? isAdmin
+        ? await getAdminJobs(admin, searchFilter, status)
+        : await getActiveJobs(admin, searchFilter)
+      : [];
   const hasActions = canEdit || canDelete || isAdmin;
 
   return (
@@ -303,14 +513,45 @@ async function DepartmentPageContent({
                 Human Resources
               </p>
               <h1 className="text-2xl leading-tight font-semibold text-hope-forest">
-                Departments
+                {tab === "jobs" ? "Jobs" : "Departments"}
               </h1>
               <p className="mt-2 text-sm leading-6 text-hope-ink/80">
-                Search and manage department records.
+                {tab === "jobs"
+                  ? "Search and manage job records."
+                  : "Search and manage department records."}
               </p>
             </div>
-            {canAdd ? <DepartmentFormDialog mode="add" /> : null}
+            {canAdd
+              ? tab === "jobs"
+                ? <JobFormDialog mode="add" />
+                : <DepartmentFormDialog mode="add" />
+              : null}
           </header>
+
+          <nav
+            className="mb-5 flex flex-wrap gap-2"
+            aria-label="Human Resources sections"
+          >
+            {(
+              [
+                ["departments", "Departments"],
+                ["jobs", "Jobs"],
+              ] as const
+            ).map(([section, label]) => (
+              <Link
+                className={`inline-flex min-h-9 items-center rounded-[6px] border px-3 text-sm font-semibold no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hope-green-2 ${
+                  tab === section
+                    ? "border-hope-green-2 bg-hope-sage text-hope-forest"
+                    : "border-hope-border bg-white text-hope-forest hover:bg-hope-ivory"
+                }`}
+                href={buildTabHref(section, search, status, isAdmin)}
+                key={section}
+                aria-current={tab === section ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
 
           <section className="mb-5 rounded-[10px] border border-hope-border bg-white p-5 shadow-[0_2px_10px_rgb(20_45_39_/_5%)]">
             <form
@@ -318,12 +559,15 @@ async function DepartmentPageContent({
               className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3"
               method="get"
             >
+              <input name="tab" type="hidden" value={tab} />
               <label className="grid gap-1.5 text-sm font-medium text-hope-forest">
                 Search
                 <input
                   className="min-h-10 rounded-[6px] border border-hope-border bg-white px-3 text-sm text-hope-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hope-green-2"
                   name="q"
-                  placeholder="Department code or name"
+                  placeholder={
+                    tab === "jobs" ? "Job code or description" : "Department code or name"
+                  }
                   type="search"
                   defaultValue={search}
                 />
@@ -343,7 +587,7 @@ async function DepartmentPageContent({
           {isAdmin && counts ? (
             <nav
               className="mb-4 flex flex-wrap gap-2"
-              aria-label="Department status filter"
+              aria-label={`${tab === "jobs" ? "Job" : "Department"} status filter`}
             >
               {(
                 [
@@ -358,7 +602,7 @@ async function DepartmentPageContent({
                       ? "border-hope-green-2 bg-hope-sage text-hope-forest"
                       : "border-hope-border bg-white text-hope-forest hover:bg-hope-ivory"
                   }`}
-                  href={buildStatusHref(filter, search)}
+                  href={buildStatusHref(tab, filter, search)}
                   key={filter}
                   aria-current={status === filter ? "page" : undefined}
                 >
@@ -370,98 +614,189 @@ async function DepartmentPageContent({
             </nav>
           ) : null}
 
-          <section className="overflow-hidden rounded-[10px] border border-hope-border bg-white shadow-[0_2px_10px_rgb(20_45_39_/_5%)]">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] border-collapse text-left text-sm">
-                <thead className="bg-hope-sage text-xs font-bold tracking-[0.06em] text-hope-forest uppercase">
-                  <tr>
-                    <th className="px-4 py-3" scope="col">Dept Code</th>
-                    <th className="px-4 py-3" scope="col">Department Name</th>
-                    {isAdmin ? (
-                      <>
-                        <th className="px-4 py-3" scope="col">Status</th>
-                        <th className="px-4 py-3" scope="col">Stamp</th>
-                      </>
-                    ) : null}
-                    {hasActions ? (
-                      <th className="px-4 py-3" scope="col">Actions</th>
-                    ) : null}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hope-border">
-                  {rows.length === 0 ? (
+          {tab === "departments" ? (
+            <section className="overflow-hidden rounded-[10px] border border-hope-border bg-white shadow-[0_2px_10px_rgb(20_45_39_/_5%)]">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+                  <thead className="bg-hope-sage text-xs font-bold tracking-[0.06em] text-hope-forest uppercase">
                     <tr>
-                      <td
-                        className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                        colSpan={
-                          2 + (isAdmin ? 2 : 0) + (hasActions ? 1 : 0)
-                        }
-                      >
-                        No departments found.
-                      </td>
+                      <th className="px-4 py-3" scope="col">Dept Code</th>
+                      <th className="px-4 py-3" scope="col">Department Name</th>
+                      {isAdmin ? (
+                        <>
+                          <th className="px-4 py-3" scope="col">Status</th>
+                          <th className="px-4 py-3" scope="col">Stamp</th>
+                        </>
+                      ) : null}
+                      {hasActions ? (
+                        <th className="px-4 py-3" scope="col">Actions</th>
+                      ) : null}
                     </tr>
-                  ) : (
-                    rows.map((row) => {
-                      const inactive = isAdmin && row.is_deleted === true;
-                      return (
-                        <tr
-                          className={
-                            inactive
-                              ? "bg-hope-ivory text-hope-ink/75"
-                              : "hover:bg-hope-sage/30"
-                          }
-                          key={row.deptcode}
+                  </thead>
+                  <tbody className="divide-y divide-hope-border">
+                    {departments.length === 0 ? (
+                      <tr>
+                        <td
+                          className="px-4 py-8 text-center text-sm text-hope-ink/75"
+                          colSpan={2 + (isAdmin ? 2 : 0) + (hasActions ? 1 : 0)}
                         >
-                          <td className="px-4 py-3 font-medium text-hope-forest">
-                            {row.deptcode}
-                          </td>
-                          <td className="px-4 py-3">{row.deptname ?? ""}</td>
-                          {isAdmin ? (
-                            <>
-                              <td className="px-4 py-3">
-                                {inactive ? "Inactive" : "Active"}
-                              </td>
-                              <td className="px-4 py-3">{row.stamp ?? ""}</td>
-                            </>
-                          ) : null}
-                          {hasActions ? (
-                            <td className="px-4 py-3">
-                              {!inactive ? (
-                                <div className="flex flex-wrap gap-2">
-                                  {canEdit ? (
-                                    <DepartmentFormDialog
-                                      mode="edit"
-                                      department={{
-                                        deptcode: row.deptcode,
-                                        deptname: row.deptname,
-                                      }}
-                                    />
-                                  ) : null}
-                                  {canDelete ? (
-                                    <DepartmentStatusAction
-                                      action="delete"
-                                      deptcode={row.deptcode}
-                                      deptname={row.deptname}
-                                    />
-                                  ) : null}
-                                </div>
-                              ) : isAdmin ? (
-                                <DepartmentStatusAction
-                                  action="restore"
-                                  deptcode={row.deptcode}
-                                  deptname={row.deptname}
-                                />
-                              ) : null}
+                          No departments found.
+                        </td>
+                      </tr>
+                    ) : (
+                      departments.map((row) => {
+                        const inactive = isAdmin && row.is_deleted === true;
+                        return (
+                          <tr
+                            className={
+                              inactive
+                                ? "bg-hope-ivory text-hope-ink/75"
+                                : "hover:bg-hope-sage/30"
+                            }
+                            key={row.deptcode}
+                          >
+                            <td className="px-4 py-3 font-medium text-hope-forest">
+                              {row.deptcode}
                             </td>
-                          ) : null}
-                        </tr>
-                      );
-                    })
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </section>
+                            <td className="px-4 py-3">{row.deptname ?? ""}</td>
+                            {isAdmin ? (
+                              <>
+                                <td className="px-4 py-3">
+                                  {inactive ? "Inactive" : "Active"}
+                                </td>
+                                <td className="px-4 py-3">{row.stamp ?? ""}</td>
+                              </>
+                            ) : null}
+                            {hasActions ? (
+                              <td className="px-4 py-3">
+                                {!inactive ? (
+                                  <div className="flex flex-wrap gap-2">
+                                    {canEdit ? (
+                                      <DepartmentFormDialog
+                                        mode="edit"
+                                        department={{
+                                          deptcode: row.deptcode,
+                                          deptname: row.deptname,
+                                        }}
+                                      />
+                                    ) : null}
+                                    {canDelete ? (
+                                      <DepartmentStatusAction
+                                        action="delete"
+                                        deptcode={row.deptcode}
+                                        deptname={row.deptname}
+                                      />
+                                    ) : null}
+                                  </div>
+                                ) : isAdmin ? (
+                                  <DepartmentStatusAction
+                                    action="restore"
+                                    deptcode={row.deptcode}
+                                    deptname={row.deptname}
+                                  />
+                                ) : null}
+                              </td>
+                            ) : null}
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : (
+            <section className="overflow-hidden rounded-[10px] border border-hope-border bg-white shadow-[0_2px_10px_rgb(20_45_39_/_5%)]">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+                  <thead className="bg-hope-sage text-xs font-bold tracking-[0.06em] text-hope-forest uppercase">
+                    <tr>
+                      <th className="px-4 py-3" scope="col">Job Code</th>
+                      <th className="px-4 py-3" scope="col">Job Description</th>
+                      {isAdmin ? (
+                        <>
+                          <th className="px-4 py-3" scope="col">Status</th>
+                          <th className="px-4 py-3" scope="col">Stamp</th>
+                        </>
+                      ) : null}
+                      {hasActions ? (
+                        <th className="px-4 py-3" scope="col">Actions</th>
+                      ) : null}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-hope-border">
+                    {jobs.length === 0 ? (
+                      <tr>
+                        <td
+                          className="px-4 py-8 text-center text-sm text-hope-ink/75"
+                          colSpan={2 + (isAdmin ? 2 : 0) + (hasActions ? 1 : 0)}
+                        >
+                          No jobs found.
+                        </td>
+                      </tr>
+                    ) : (
+                      jobs.map((row) => {
+                        const inactive = isAdmin && row.is_deleted === true;
+                        return (
+                          <tr
+                            className={
+                              inactive
+                                ? "bg-hope-ivory text-hope-ink/75"
+                                : "hover:bg-hope-sage/30"
+                            }
+                            key={row.jobcode}
+                          >
+                            <td className="px-4 py-3 font-medium text-hope-forest">
+                              {row.jobcode}
+                            </td>
+                            <td className="px-4 py-3">{row.jobdesc ?? ""}</td>
+                            {isAdmin ? (
+                              <>
+                                <td className="px-4 py-3">
+                                  {inactive ? "Inactive" : "Active"}
+                                </td>
+                                <td className="px-4 py-3">{row.stamp ?? ""}</td>
+                              </>
+                            ) : null}
+                            {hasActions ? (
+                              <td className="px-4 py-3">
+                                {!inactive ? (
+                                  <div className="flex flex-wrap gap-2">
+                                    {canEdit ? (
+                                      <JobFormDialog
+                                        mode="edit"
+                                        job={{
+                                          jobcode: row.jobcode,
+                                          jobdesc: row.jobdesc,
+                                        }}
+                                      />
+                                    ) : null}
+                                    {canDelete ? (
+                                      <JobStatusAction
+                                        action="delete"
+                                        jobcode={row.jobcode}
+                                        jobdesc={row.jobdesc}
+                                      />
+                                    ) : null}
+                                  </div>
+                                ) : isAdmin ? (
+                                  <JobStatusAction
+                                    action="restore"
+                                    jobcode={row.jobcode}
+                                    jobdesc={row.jobdesc}
+                                  />
+                                ) : null}
+                              </td>
+                            ) : null}
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
         </section>
       </main>
     </AppShell>

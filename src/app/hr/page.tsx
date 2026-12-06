@@ -7,6 +7,7 @@ import DepartmentFormDialog from "@/features/departments/DepartmentFormDialog";
 import DepartmentStatusAction from "@/features/departments/DepartmentStatusAction";
 import JobFormDialog from "@/features/jobs/JobFormDialog";
 import JobStatusAction from "@/features/jobs/JobStatusAction";
+import EmployeeFormDialog from "@/features/employees/EmployeeFormDialog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
@@ -685,8 +686,13 @@ async function DepartmentPageContent({
   const gender = getGenderFilter(firstValue(params.gender));
   let canAdd = isAdmin;
   let canEdit = isAdmin;
-  let canDelete = isAdmin;
-  if (!isAdmin && tab === "jobs") {
+  let canDelete = isAdmin && tab !== "employees";
+  if (!isAdmin && tab === "employees") {
+    [canAdd, canEdit] = await Promise.all([
+      hasRight(appUser.user_id, "humanResources.employee.add"),
+      hasRight(appUser.user_id, "humanResources.employee.edit"),
+    ]);
+  } else if (!isAdmin && tab === "jobs") {
     [canAdd, canEdit, canDelete] = await Promise.all([
       hasRight(appUser.user_id, "humanResources.job.add"),
       hasRight(appUser.user_id, "humanResources.job.edit"),
@@ -795,11 +801,15 @@ async function DepartmentPageContent({
                     : "Search and manage department records."}
               </p>
             </div>
-            {canAdd && tab !== "employees"
-              ? tab === "jobs"
-                ? <JobFormDialog mode="add" />
-                : <DepartmentFormDialog mode="add" />
-              : null}
+            {tab === "employees" ? (
+              canAdd ? <EmployeeFormDialog mode="add" /> : null
+            ) : canAdd ? (
+              tab === "jobs" ? (
+                <JobFormDialog mode="add" />
+              ) : (
+                <DepartmentFormDialog mode="add" />
+              )
+            ) : null}
           </header>
 
           <nav
@@ -1142,6 +1152,9 @@ async function DepartmentPageContent({
                           <th className="px-4 py-3" scope="col">Stamp</th>
                         </>
                       ) : null}
+                      {canEdit ? (
+                        <th className="px-4 py-3" scope="col">Actions</th>
+                      ) : null}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-hope-border">
@@ -1149,7 +1162,7 @@ async function DepartmentPageContent({
                       <tr>
                         <td
                           className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                          colSpan={6 + (isAdmin ? 2 : 0)}
+                          colSpan={6 + (isAdmin ? 2 : 0) + (canEdit ? 1 : 0)}
                         >
                           <div className="flex flex-col items-center gap-2">
                             <span>No employees found.</span>
@@ -1202,6 +1215,16 @@ async function DepartmentPageContent({
                                 </td>
                                 <td className="px-4 py-3">{row.stamp ?? ""}</td>
                               </>
+                            ) : null}
+                            {canEdit ? (
+                              <td className="px-4 py-3">
+                                {!inactive ? (
+                                  <EmployeeFormDialog
+                                    mode="edit"
+                                    empno={row.empno}
+                                  />
+                                ) : null}
+                              </td>
                             ) : null}
                           </tr>
                         );

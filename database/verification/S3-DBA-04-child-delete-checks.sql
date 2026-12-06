@@ -7,7 +7,7 @@
 
 -- 1. Confirm the expected BEFORE UPDATE triggers are installed and enabled.
 SELECT
-    table_name = c.relname AS table_name,
+    c.relname AS table_name,
     t.tgname AS trigger_name,
     CASE t.tgenabled
         WHEN 'O' THEN 'enabled'

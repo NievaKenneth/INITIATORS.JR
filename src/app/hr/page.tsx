@@ -8,6 +8,8 @@ import DepartmentStatusAction from "@/features/departments/DepartmentStatusActio
 import JobFormDialog from "@/features/jobs/JobFormDialog";
 import JobStatusAction from "@/features/jobs/JobStatusAction";
 import EmployeeFormDialog from "@/features/employees/EmployeeFormDialog";
+import EmployeeSeparationDialog from "@/features/employees/EmployeeSeparationDialog";
+import EmployeeStatusAction from "@/features/employees/EmployeeStatusAction";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
@@ -686,11 +688,12 @@ async function DepartmentPageContent({
   const gender = getGenderFilter(firstValue(params.gender));
   let canAdd = isAdmin;
   let canEdit = isAdmin;
-  let canDelete = isAdmin && tab !== "employees";
+  let canDelete = isAdmin;
   if (!isAdmin && tab === "employees") {
-    [canAdd, canEdit] = await Promise.all([
+    [canAdd, canEdit, canDelete] = await Promise.all([
       hasRight(appUser.user_id, "humanResources.employee.add"),
       hasRight(appUser.user_id, "humanResources.employee.edit"),
+      hasRight(appUser.user_id, "humanResources.employee.delete"),
     ]);
   } else if (!isAdmin && tab === "jobs") {
     [canAdd, canEdit, canDelete] = await Promise.all([
@@ -771,6 +774,8 @@ async function DepartmentPageContent({
       : [];
   const hasActions =
     tab !== "employees" && (canEdit || canDelete || isAdmin);
+  const hasEmployeeActions =
+    tab === "employees" && (canEdit || canDelete || isAdmin);
   const hasEmployeeFilters =
     Boolean(search) ||
     employment !== "all" ||
@@ -1152,7 +1157,7 @@ async function DepartmentPageContent({
                           <th className="px-4 py-3" scope="col">Stamp</th>
                         </>
                       ) : null}
-                      {canEdit ? (
+                      {hasEmployeeActions ? (
                         <th className="px-4 py-3" scope="col">Actions</th>
                       ) : null}
                     </tr>
@@ -1162,7 +1167,9 @@ async function DepartmentPageContent({
                       <tr>
                         <td
                           className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                          colSpan={6 + (isAdmin ? 2 : 0) + (canEdit ? 1 : 0)}
+                          colSpan={
+                            6 + (isAdmin ? 2 : 0) + (hasEmployeeActions ? 1 : 0)
+                          }
                         >
                           <div className="flex flex-col items-center gap-2">
                             <span>No employees found.</span>
@@ -1200,9 +1207,11 @@ async function DepartmentPageContent({
                               {row.sepdate ? (
                                 <span className="inline-flex flex-wrap items-center gap-2">
                                   <span>{row.sepdate}</span>
-                                  <span className="rounded-full bg-hope-gold/20 px-2 py-0.5 text-[10px] font-semibold text-hope-forest">
-                                    Separated
-                                  </span>
+                                  {!inactive ? (
+                                    <span className="rounded-full bg-hope-gold/20 px-2 py-0.5 text-[10px] font-semibold text-hope-forest">
+                                      Separated
+                                    </span>
+                                  ) : null}
                                 </span>
                               ) : (
                                 "—"
@@ -1216,14 +1225,39 @@ async function DepartmentPageContent({
                                 <td className="px-4 py-3">{row.stamp ?? ""}</td>
                               </>
                             ) : null}
-                            {canEdit ? (
+                            {hasEmployeeActions ? (
                               <td className="px-4 py-3">
-                                {!inactive ? (
-                                  <EmployeeFormDialog
-                                    mode="edit"
-                                    empno={row.empno}
-                                  />
-                                ) : null}
+                                <div className="flex flex-wrap gap-2">
+                                  {!inactive && canEdit ? (
+                                    <>
+                                      <EmployeeFormDialog
+                                        mode="edit"
+                                        empno={row.empno}
+                                      />
+                                      <EmployeeSeparationDialog
+                                        empno={row.empno}
+                                        hiredate={row.hiredate}
+                                        sepdate={row.sepdate}
+                                      />
+                                    </>
+                                  ) : null}
+                                  {!inactive && canDelete ? (
+                                    <EmployeeStatusAction
+                                      action="delete"
+                                      empno={row.empno}
+                                      firstname={row.firstname}
+                                      lastname={row.lastname}
+                                    />
+                                  ) : null}
+                                  {inactive && isAdmin ? (
+                                    <EmployeeStatusAction
+                                      action="restore"
+                                      empno={row.empno}
+                                      firstname={row.firstname}
+                                      lastname={row.lastname}
+                                    />
+                                  ) : null}
+                                </div>
                               </td>
                             ) : null}
                           </tr>

@@ -6,7 +6,8 @@ import { getCurrentAppUser, type AppUser } from "@/lib/supabase/profile";
 
 export type EmployeeMutationRight =
   | "humanResources.employee.add"
-  | "humanResources.employee.edit";
+  | "humanResources.employee.edit"
+  | "humanResources.employee.delete";
 
 type EmployeeMutationAccess =
   | { actor: AppUser; error: null }
@@ -44,6 +45,24 @@ async function getActiveEmployeeActor(): Promise<EmployeeMutationAccess> {
   }
 
   return { actor: appUser, error: null };
+}
+
+export async function getEmployeeAdminAccess(): Promise<EmployeeMutationAccess> {
+  const access = await getActiveEmployeeActor();
+  if (!access.actor) {
+    return access;
+  }
+  if (!["admin", "superadmin"].includes(access.actor.role_code)) {
+    return {
+      actor: null,
+      error: {
+        status: 403,
+        message: "Only Admin or Superadmin can restore employees.",
+      },
+    };
+  }
+
+  return access;
 }
 
 export async function getEmployeeMutationAccess(

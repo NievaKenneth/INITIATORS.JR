@@ -10,6 +10,7 @@ import JobStatusAction from "@/features/jobs/JobStatusAction";
 import EmployeeFormDialog from "@/features/employees/EmployeeFormDialog";
 import EmployeeSeparationDialog from "@/features/employees/EmployeeSeparationDialog";
 import EmployeeStatusAction from "@/features/employees/EmployeeStatusAction";
+import EmployeeJobHistoryDialog from "@/features/employees/EmployeeJobHistoryDialog";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
@@ -689,11 +690,27 @@ async function DepartmentPageContent({
   let canAdd = isAdmin;
   let canEdit = isAdmin;
   let canDelete = isAdmin;
+  let canViewJobHistory = isAdmin;
+  let canAddJobHistory = isAdmin;
+  let canEditJobHistory = isAdmin;
+  let canDeleteJobHistory = isAdmin;
   if (!isAdmin && tab === "employees") {
-    [canAdd, canEdit, canDelete] = await Promise.all([
+    [
+      canAdd,
+      canEdit,
+      canDelete,
+      canViewJobHistory,
+      canAddJobHistory,
+      canEditJobHistory,
+      canDeleteJobHistory,
+    ] = await Promise.all([
       hasRight(appUser.user_id, "humanResources.employee.add"),
       hasRight(appUser.user_id, "humanResources.employee.edit"),
       hasRight(appUser.user_id, "humanResources.employee.delete"),
+      hasRight(appUser.user_id, "humanResources.jobHistory.view"),
+      hasRight(appUser.user_id, "humanResources.jobHistory.add"),
+      hasRight(appUser.user_id, "humanResources.jobHistory.edit"),
+      hasRight(appUser.user_id, "humanResources.jobHistory.delete"),
     ]);
   } else if (!isAdmin && tab === "jobs") {
     [canAdd, canEdit, canDelete] = await Promise.all([
@@ -775,7 +792,8 @@ async function DepartmentPageContent({
   const hasActions =
     tab !== "employees" && (canEdit || canDelete || isAdmin);
   const hasEmployeeActions =
-    tab === "employees" && (canEdit || canDelete || isAdmin);
+    tab === "employees" &&
+    (canEdit || canDelete || canViewJobHistory || isAdmin);
   const hasEmployeeFilters =
     Boolean(search) ||
     employment !== "all" ||
@@ -1255,6 +1273,16 @@ async function DepartmentPageContent({
                                       empno={row.empno}
                                       firstname={row.firstname}
                                       lastname={row.lastname}
+                                    />
+                                  ) : null}
+                                  {canViewJobHistory ? (
+                                    <EmployeeJobHistoryDialog
+                                      empno={row.empno}
+                                      isEmployeeActive={!inactive}
+                                      isAdmin={isAdmin}
+                                      canAdd={canAddJobHistory}
+                                      canEdit={canEditJobHistory}
+                                      canDelete={canDeleteJobHistory}
                                     />
                                   ) : null}
                                 </div>

@@ -106,8 +106,25 @@ export async function getJobHistoryMutationAccess(
     };
   }
 
+  let canView: boolean;
   let allowed: boolean;
   try {
+    canView =
+      requiredRight === "humanResources.jobHistory.view" ||
+      (await hasRight(
+        actor.user_id,
+        "humanResources.jobHistory.view",
+      ));
+    if (!canView) {
+      return {
+        actor: null,
+        error: {
+          status: 403,
+          message: "View Job History access is required.",
+        },
+      };
+    }
+
     allowed = await hasRight(actor.user_id, requiredRight);
   } catch (error) {
     console.error("Unable to verify the user's job history action right.", error);

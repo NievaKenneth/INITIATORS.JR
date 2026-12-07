@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   formatSalesDetailAmount,
   formatSalesDetailTotal,
+  formatSignedSalesDetailAmount,
 } from "@/lib/sales-detail-money";
 
 export type SalePayment = {
@@ -16,7 +17,10 @@ export type SalePayment = {
 type PaymentsManagerProps = {
   transno: string;
   payments: SalePayment[];
+  salesTotal: string;
   totalPaid: string;
+  balance: string;
+  paymentStatus: string;
   today: string;
   canRecord: boolean;
 };
@@ -24,7 +28,10 @@ type PaymentsManagerProps = {
 export default function PaymentsManager({
   transno,
   payments,
+  salesTotal,
   totalPaid,
+  balance,
+  paymentStatus,
   today,
   canRecord,
 }: PaymentsManagerProps) {
@@ -105,6 +112,38 @@ export default function PaymentsManager({
           {notice}
         </p>
       ) : null}
+
+      <dl className="mb-5 grid gap-4 rounded-lg border border-hope-border bg-hope-ivory/50 p-4 sm:grid-cols-3">
+        <div>
+          <dt className="text-xs font-semibold text-hope-ink/70">
+            Total sales
+          </dt>
+          <dd className="mt-1 text-sm font-semibold text-hope-forest">
+            {formatSalesDetailAmount(salesTotal)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-semibold text-hope-ink/70">
+            Total paid
+          </dt>
+          <dd className="mt-1 text-sm font-semibold text-hope-forest">
+            {formatSalesDetailAmount(totalPaid)}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs font-semibold text-hope-ink/70">Balance</dt>
+          <dd
+            className={`mt-1 text-sm font-semibold ${
+              paymentStatus === "Overpaid"
+                ? "text-red-700"
+                : "text-hope-forest"
+            }`}
+          >
+            {formatSignedSalesDetailAmount(balance)}
+          </dd>
+          <dd className="mt-1 text-xs text-hope-ink/70">{paymentStatus}</dd>
+        </div>
+      </dl>
 
       {canRecord && !formOpen ? (
         <button

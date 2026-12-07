@@ -7,6 +7,7 @@ import NewSaleForm from "@/features/sales/NewSaleForm";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
+import { formatSignedSalesDetailAmount } from "@/lib/sales-detail-money";
 import {
   getWorkspaceModuleAccess,
   type WorkspaceModuleAccess,
@@ -40,6 +41,11 @@ type EmployeeRecord = {
   empno: string;
   firstname: string | null;
   lastname: string | null;
+};
+
+type SaleBalanceRecord = {
+  transno: string;
+  balance: number | string;
 };
 
 function firstValue(value: SearchParam) {
@@ -97,7 +103,14 @@ async function SalesPageContent({ searchParams }: SalesPageProps) {
 
   const isAdmin =
     appUser.role_code === "admin" || appUser.role_code === "superadmin";
-  const canAdd = isAdmin || (await hasRight(appUser.user_id, "sales.sale.add"));
+  let canAdd = isAdmin;
+  let canViewBalances = isAdmin;
+  if (!isAdmin) {
+    [canAdd, canViewBalances] = await Promise.all([
+      hasRight(appUser.user_id, "sales.sale.add"),
+      hasRight(appUser.user_id, "sales.saleDetail.view"),
+    ]);
+  }
   const params = await searchParams;
   const search = firstValue(params.q).trim().toLocaleLowerCase();
   const from = firstValue(params.from);
@@ -116,6 +129,28 @@ async function SalesPageContent({ searchParams }: SalesPageProps) {
   }
   if (!sales) {
     throw new Error("Active sales query returned no result.");
+  }
+  const saleRecords = sales as SaleRecord[];
+  const balanceByTransno = new Map<string, string>();
+  if (canViewBalances && saleRecords.length > 0) {
+    const balanceResult = await admin
+      .from("v_sales_payment_balance")
+      .select("transno, balance")
+      .in(
+        "transno",
+        saleRecords.map(({ transno }) => transno),
+      );
+
+    if (balanceResult.error) {
+      console.error("Unable to load sales balances.", {
+        code: balanceResult.error.code,
+      });
+      throw new Error("Unable to load sales balances.");
+    }
+
+    for (const balance of (balanceResult.data ?? []) as SaleBalanceRecord[]) {
+      balanceByTransno.set(balance.transno, String(balance.balance));
+    }
   }
 
   const [{ data: customers, error: customerError }, { data: employees, error: employeeError }] =
@@ -149,7 +184,7 @@ async function SalesPageContent({ searchParams }: SalesPageProps) {
       buildDisplayName(employee.firstname, employee.lastname),
     ]),
   );
-  const rows = (sales as SaleRecord[]).filter((sale) => {
+  const rows = saleRecords.filter((sale) => {
     if (from && (sale.salesdate ?? "") < from) {
       return false;
     }
@@ -286,6 +321,9 @@ async function SalesPageContent({ searchParams }: SalesPageProps) {
                     <th className="px-4 py-3" scope="col">Sales Date</th>
                     <th className="px-4 py-3" scope="col">Customer Name</th>
                     <th className="px-4 py-3" scope="col">Salesperson Name</th>
+                    {canViewBalances ? (
+                      <th className="px-4 py-3" scope="col">Balance</th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hope-border">
@@ -293,7 +331,7 @@ async function SalesPageContent({ searchParams }: SalesPageProps) {
                     <tr>
                       <td
                         className="px-4 py-8 text-center text-sm text-hope-ink/75"
-                        colSpan={4}
+                        colSpan={canViewBalances ? 5 : 4}
                       >
                         No sales found.
                       </td>
@@ -320,6 +358,22 @@ async function SalesPageContent({ searchParams }: SalesPageProps) {
                             ? employeeNames.get(sale.empno) ?? sale.empno
                             : ""}
                         </td>
+                        {canViewBalances ? (
+                          <td
+                            className={`px-4 py-3 ${
+                              (balanceByTransno.get(sale.transno) ?? "")
+                                .startsWith("-")
+                                ? "font-semibold text-red-700"
+                                : ""
+                            }`}
+                          >
+                            {balanceByTransno.has(sale.transno)
+                              ? formatSignedSalesDetailAmount(
+                                  balanceByTransno.get(sale.transno) ?? "0",
+                                )
+                              : "—"}
+                          </td>
+                        ) : null}
                       </tr>
                     ))
                   )}

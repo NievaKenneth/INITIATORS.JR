@@ -1,0 +1,112 @@
+# Sprint 4 Final Review, Retrospective, and Project Report
+
+## Project Information
+
+- **Project:** HOPE, Inc. ERP
+- **Sprint:** Sprint 4
+- **Scrum Master:** JPF
+- **Related Task:** S4-SM-05
+
+## 1. Project Overview
+
+HOPE, Inc. ERP is a system designed to support business operations through organized employee records, department and job management, sales transactions, payment recording, reporting, and audit monitoring.
+
+Sprint 4 focused on completing the Sales and Reports modules and preparing the system for its final review and demonstration.
+
+## 2. Sprint 4 Objectives
+
+The main objectives were:
+
+1. Develop sales transaction management.
+2. Implement payment recording and balance monitoring.
+3. Complete the planned reports.
+4. Add sales soft delete and restore functionality.
+5. Provide an audit log viewer for the superadmin.
+6. Complete database verification.
+7. Conduct testing and regression.
+8. Improve the user interface.
+9. Prepare the final demonstration and project documentation.
+
+## 3. Final Sprint Review
+
+The following is a sample summary of the expected Sprint 4 deliverables.
+
+| Area | Expected Deliverable | Sample Review Status |
+|---|---|---|
+| Sales Management | Sales list, new sales, and sale details | Completed |
+| Payments | Payment recording and balance calculations | Completed |
+| Reports | Seven planned reports with filters | Completed |
+| Sales Management | Soft delete and restore | Completed |
+| Audit Log | Superadmin audit log viewer | Completed |
+| Database | Queries, delete-rule checks, and final review | Completed |
+| Testing | Test cases, end-to-end tests, and regression | Completed |
+| UI/UX | Wireframes, mockups, and usability review | Completed |
+
+**Note:** These statuses are an illustrative final-review scenario and should be changed to match actual PRs, test results, and team verification.
+
+## 4. Sprint Retrospective
+
+### What Went Well
+
+- Team responsibilities were divided according to assigned roles.
+- The Developer and DB Admin had related tasks that supported the same features.
+- The Tester prepared test cases for important system functions.
+- UI/UX work helped guide the development of the interface.
+- Sprint planning and documentation provided a reference for monitoring tasks.
+
+### What Could Be Improved
+
+- Some development tasks depend on database work being completed first.
+- Report requirements should be clarified before implementation.
+- Testing should begin as early as possible.
+- Team members should provide more frequent progress updates.
+- Blockers should be recorded and addressed immediately.
+
+### Lessons Learned
+
+Sprint 4 showed the importance of communication and coordination between different project roles. Development, database management, testing, and UI/UX are connected, so delays in one area can affect the others.
+
+Planning tasks ahead of time and monitoring their progress can help the team avoid unnecessary delays.
+
+## 5. Recommendations for Future Work
+
+1. Continue using a shared task board to monitor responsibilities.
+2. Establish clear requirements before starting development.
+3. Coordinate database and development tasks early.
+4. Prepare test cases alongside feature development.
+5. Conduct regular progress checks.
+6. Keep documentation updated throughout the project.
+7. Review all PRs and testing results before final release.
+
+## 6. Final Project Summary
+
+During Sprint 4, the team focused on completing the remaining major features of the HOPE, Inc. ERP system.
+
+The planned work covered sales transactions, payment processing, customer balances, reports, sales record management, audit monitoring, database verification, and final testing.
+
+The Scrum Master was responsible for monitoring the sprint, coordinating team activities, preparing documentation, and organizing the final review.
+
+## 7. Final Review Checklist
+
+- [ ] All planned Sprint 4 tasks have been reviewed.
+- [ ] Required PRs have been submitted and reviewed.
+- [ ] Development work has been verified.
+- [ ] Database changes and queries have been checked.
+- [ ] Testing results have been reviewed.
+- [ ] Remaining bugs or limitations have been documented.
+- [ ] Final peer evaluations have been collected.
+- [ ] Release checklist has been reviewed.
+- [ ] Demonstration script has been prepared.
+- [ ] Final project documentation has been organized.
+
+## 8. Conclusion
+
+Sprint 4 brought together the team's development, database, testing, and UI/UX work. The sprint also provided an opportunity to review team performance, identify areas for improvement, and prepare the project for its final presentation.
+
+Through proper coordination, documentation, and testing, the team can improve the overall quality and readiness of the HOPE, Inc. ERP system.
+
+**Prepared by:** JPF  
+**Role:** Scrum Master  
+**Project:** HOPE, Inc. ERP
+
+**Note:** This report is a sample final-review document. Confirm actual completion statuses, testing results, and peer evaluation records before using it as the official project report.

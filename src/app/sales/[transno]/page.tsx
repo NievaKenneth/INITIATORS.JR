@@ -3,6 +3,9 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
+import PaymentsManager, {
+  type SalePayment,
+} from "@/features/sales/PaymentsManager";
 import SaleDetailsManager, {
   type PricedSaleProduct,
   type SaleDetailLine,
@@ -33,6 +36,12 @@ type PricedProductRow = {
   description: string | null;
   unit: string | null;
   unitprice: number | string;
+};
+
+type SalePaymentRow = {
+  orno: string;
+  paydate: string | null;
+  amount: number | string | null;
 };
 
 export default function SaleDetailPage({ params }: SaleDetailPageProps) {
@@ -143,11 +152,14 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
   let canAddDetail = isAdmin;
   let canEditDetail = isAdmin;
   let canDeleteDetail = isAdmin;
+  let canRecordPayment = isAdmin;
 
   if (!isAdmin) {
     try {
       const rights = await getUserRights(appUser.user_id);
       canViewDetails = rights.includes("sales.saleDetail.view");
+      canRecordPayment =
+        canViewDetails && rights.includes("sales.sale.edit");
       if (canViewDetails) {
         canAddDetail = rights.includes("sales.saleDetail.add");
         canEditDetail = rights.includes("sales.saleDetail.edit");
@@ -162,6 +174,9 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
   let saleDetailLines: SaleDetailLine[] = [];
   let saleDetailProducts: PricedSaleProduct[] = [];
   let saleTotal = "0.00";
+  let payments: SalePayment[] = [];
+  let totalPaid = "0.00";
+  const today = new Date().toISOString().slice(0, 10);
 
   if (canViewDetails) {
     const detailResult = await admin
@@ -235,6 +250,32 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
       saleDetailProducts = pricedProducts.filter(
         (product) => !activeCodeSet.has(product.prodcode),
       );
+    }
+
+    const { data: paymentData, error: paymentError } = await admin
+      .from("payment_active")
+      .select("orno, paydate, amount")
+      .eq("transno", sale.transno)
+      .order("paydate", { ascending: false })
+      .order("orno", { ascending: false });
+
+    if (paymentError) {
+      console.error("Unable to load sale payments.", {
+        code: paymentError.code,
+      });
+      throw new Error("Unable to load sale payments.");
+    }
+
+    payments = ((paymentData ?? []) as SalePaymentRow[]).map((payment) => ({
+      orno: payment.orno,
+      paydate: payment.paydate,
+      amount:
+        payment.amount === null ? null : String(payment.amount),
+    }));
+    for (const payment of payments) {
+      if (payment.amount !== null) {
+        totalPaid = addSalesDetailAmounts(totalPaid, payment.amount);
+      }
     }
   }
 
@@ -312,6 +353,25 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
             ) : (
               <p className="text-sm text-hope-ink/75">
                 You do not have access to Sale Details.
+              </p>
+            )}
+          </section>
+
+          <section className="mt-5 rounded-[10px] border border-hope-border bg-white p-5 shadow-[0_2px_10px_rgb(20_45_39_/_5%)] sm:p-8">
+            <h2 className="mb-5 text-lg font-semibold text-hope-forest">
+              Payments
+            </h2>
+            {canViewDetails ? (
+              <PaymentsManager
+                transno={sale.transno}
+                payments={payments}
+                totalPaid={totalPaid}
+                today={today}
+                canRecord={canRecordPayment}
+              />
+            ) : (
+              <p className="text-sm text-hope-ink/75">
+                You do not have access to Payments.
               </p>
             )}
           </section>

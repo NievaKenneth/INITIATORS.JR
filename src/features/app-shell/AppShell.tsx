@@ -122,6 +122,22 @@ export default function AppShell({
             {appUser.role_code === "superadmin" ? (
               <Link
                 className={`flex min-h-[42px] items-center gap-3 rounded-[6px] px-3 text-sm no-underline ${
+                  currentPath === "/audit-log"
+                    ? "bg-hope-green-2 font-semibold text-white shadow-[inset_3px_0_#C5A45B]"
+                    : "text-white/80 hover:bg-white/10 hover:text-white"
+                }`}
+                href="/audit-log"
+                aria-current={currentPath === "/audit-log" ? "page" : undefined}
+              >
+                <span className="w-4 text-center text-xs font-bold" aria-hidden="true">
+                  A
+                </span>
+                Audit Log
+              </Link>
+            ) : null}
+            {appUser.role_code === "superadmin" ? (
+              <Link
+                className={`flex min-h-[42px] items-center gap-3 rounded-[6px] px-3 text-sm no-underline ${
                   currentPath === "/settings"
                     ? "bg-hope-green-2 font-semibold text-white shadow-[inset_3px_0_#C5A45B]"
                     : "text-white/80 hover:bg-white/10 hover:text-white"
@@ -149,12 +165,14 @@ export default function AppShell({
           ? "Main page"
           : currentPath === "/users"
             ? "User Management"
-            : currentPath === "/settings"
-              ? "System Settings"
-              : (moduleAccess.modules.find(
-                  (module) =>
-                    getWorkspaceModuleHref(module.moduleCode) === currentPath,
-                )?.moduleName ?? "Main page")
+            : currentPath === "/audit-log"
+              ? "Audit Log"
+              : currentPath === "/settings"
+                ? "System Settings"
+                : (moduleAccess.modules.find(
+                    (module) =>
+                      getWorkspaceModuleHref(module.moduleCode) === currentPath,
+                  )?.moduleName ?? "Main page")
       }
     >
       {children}

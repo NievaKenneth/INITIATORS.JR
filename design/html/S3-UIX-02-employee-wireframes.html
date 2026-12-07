@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity employee administration and profile wireframes for HOPE Inc. ERP.">
+  <title>HOPE Inc. ERP — Employee Wireframes</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f2f2;
+      --surface: #fff;
+      --ink: #292929;
+      --muted: #666;
+      --line: #bdbdbd;
+      --soft-line: #dedede;
+      --fill: #e8e8e8;
+      --dark-fill: #d3d3d3;
+      --sidebar: #dedede;
+      --focus: #333;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(1.45rem, 3vw, 1.9rem); line-height: 1.2; }
+    h2 { font-size: 1.2rem; }
+    h3 { font-size: 1rem; }
+    button { color: inherit; }
+
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+    .sidebar { padding: 24px 16px; background: var(--sidebar); border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; border-bottom: 1px solid var(--line); }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #888; background: #f7f7f7; font-weight: 700; }
+    .brand-name { font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+    .brand-caption { display: block; color: var(--muted); font-size: 11px; }
+    .side-label { margin: 22px 8px 8px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .side-nav { display: grid; gap: 4px; }
+    .side-link { min-height: 38px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 1px solid transparent; color: #444; text-decoration: none; }
+    .side-link.current { border-color: #999; background: #f7f7f7; color: #111; font-weight: 700; }
+    .main { min-width: 0; }
+    .topbar { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--line); background: var(--surface); }
+    .breadcrumbs { color: #444; font-size: 13px; overflow-wrap: anywhere; }
+    .breadcrumbs span { margin: 0 6px; color: #777; }
+    .profile { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; font-size: 12px; }
+    .role-badge, .tag { padding: 3px 8px; border: 1px solid #999; background: var(--fill); font-size: 11px; font-weight: 700; }
+    .content { width: min(1200px, 100%); margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 48px; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+    .eyebrow { margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .page-heading p:last-child { margin-top: 6px; color: #555; }
+    .note { margin-bottom: 18px; padding: 11px 14px; border: 1px solid var(--line); background: #f9f9f9; color: #444; font-size: 12px; }
+
+    .screen-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); }
+    .screen-tab, .status-tab, .button, .mode-tab {
+      min-height: 38px; padding: 7px 12px; border: 1px solid #999; border-radius: 2px;
+      background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer;
+    }
+    .screen-tab { min-height: 40px; }
+    .screen-tab[aria-selected="true"], .status-tab[aria-pressed="true"], .mode-tab[aria-pressed="true"] { border-color: #333; background: var(--dark-fill); color: #111; }
+    .screen-tab:disabled, .button:disabled { color: #777; background: #eee; cursor: not-allowed; }
+    .screen { min-width: 0; }
+    .screen[hidden], [hidden] { display: none !important; }
+    .screen-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+    .screen-heading p { margin-top: 4px; color: #555; }
+    .who { margin-bottom: 14px; color: #555; font-size: 12px; }
+    .who strong { color: #222; }
+    .toolbar, .table-card, .dialog-card, .empty-note, .detail-card { min-width: 0; border: 1px solid var(--line); background: var(--surface); }
+    .toolbar { display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(130px, .7fr)) auto; align-items: end; gap: 12px; margin-bottom: 14px; padding: 14px; }
+    .field { display: grid; min-width: 0; gap: 5px; color: #333; font-size: 12px; font-weight: 700; }
+    .input, .select { min-height: 40px; min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid #999; border-radius: 2px; background: white; color: var(--ink); }
+    .input[readonly], .readonly { background: #eee; color: #555; }
+    .button.primary { background: #d8d8d8; border-color: #555; }
+    .button.small { min-height: 30px; padding: 4px 9px; font-size: 12px; }
+    .button.danger { border-style: dashed; }
+    .button.subtle { background: #f5f5f5; }
+    .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 12px; }
+    .status-row-label { margin-right: 4px; color: #555; font-size: 12px; font-weight: 700; }
+    .status-tab { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+    .table-card { overflow: hidden; }
+    .table-scroll { min-width: 0; overflow-x: auto; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
+    th { padding: 9px 8px; border-bottom: 1px solid #999; background: var(--fill); font-size: 10px; letter-spacing: .035em; text-transform: uppercase; overflow-wrap: anywhere; }
+    td { padding: 9px 8px; border-bottom: 1px solid var(--soft-line); vertical-align: middle; overflow-wrap: anywhere; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr[data-status="Inactive"] { color: #666; background: #f0f0f0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .status-pill { display: inline-block; min-width: 54px; padding: 2px 6px; border: 1px solid #aaa; background: #f4f4f4; text-align: center; font-size: 10px; }
+    .empty-note { padding: 20px; color: #555; text-align: center; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .form-grid.single { grid-template-columns: minmax(0, 1fr); }
+    .form-card { padding: 18px; }
+    .dialog-stage { min-height: 180px; display: grid; place-items: center; padding: 18px; border: 1px dashed #aaa; background: #e9e9e9; }
+    .dialog-card { width: min(560px, 100%); padding: 20px; box-shadow: 0 8px 24px rgb(0 0 0 / 10%); }
+    .dialog-card.compact { width: min(460px, 100%); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--soft-line); }
+    .dialog-head p { margin-top: 4px; color: #555; font-size: 13px; }
+    .dialog-form { display: grid; gap: 13px; padding-top: 16px; }
+    .help, .error-sample { color: #555; font-size: 11px; font-weight: 400; }
+    .error-sample { padding: 8px; border: 1px dashed #777; background: #f4f4f4; }
+    .error-sample[role="alert"] { color: #333; }
+    .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid var(--soft-line); }
+    .dialog-copy { margin-top: 14px; color: #444; line-height: 1.6; }
+    .sample-warning { margin-top: 12px; padding: 9px 10px; border: 1px dashed #777; background: #f4f4f4; color: #444; font-size: 12px; }
+    .count { color: #555; font-size: 12px; }
+    .footer-note { margin-top: 16px; color: #666; font-size: 11px; }
+    .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .detail-card { padding: 16px; }
+    .detail-card h3 { margin-bottom: 12px; }
+    .definition-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .definition-grid dt { color: #666; font-size: 11px; font-weight: 700; }
+    .definition-grid dd { margin-top: 2px; overflow-wrap: anywhere; }
+    .timeline { display: grid; gap: 12px; padding-left: 18px; border-left: 2px solid #bbb; }
+    .timeline-item { position: relative; }
+    .timeline-item::before { position: absolute; top: 5px; left: -24px; width: 10px; height: 10px; border: 1px solid #777; border-radius: 50%; background: #eee; content: ""; }
+    .toggle-row, .inline-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .toggle-row { margin-bottom: 14px; }
+    .history-table th, .history-table td { font-size: 11px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 900px) {
+      .toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding-bottom: 10px; }
+      .side-label, .side-nav { display: none; }
+    }
+    @media (max-width: 600px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .profile { justify-content: flex-start; }
+      .content { padding: 20px 14px 36px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .screen-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .screen-tab { min-width: 0; padding: 7px 6px; font-size: 12px; overflow-wrap: anywhere; }
+      .toolbar, .form-grid, .mini-grid { grid-template-columns: minmax(0, 1fr); }
+      .screen-heading { align-items: flex-start; flex-direction: column; }
+      .dialog-stage { min-height: 0; padding: 10px; }
+      .dialog-card { padding: 15px; }
+      .dialog-actions .button { flex: 1 1 auto; }
+      .definition-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      th, td { padding: 7px 5px; font-size: 10px; }
+      .actions .button { flex: 1 1 auto; padding-inline: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">H</span>
+        <span><span class="brand-name">HOPE INC.</span><span class="brand-caption">Enterprise workspace</span></span>
+      </div>
+      <p class="side-label">Modules</p>
+      <nav class="side-nav" aria-label="Workspace modules">
+        <a class="side-link" href="#overview">Overview</a>
+        <a class="side-link current" href="#hr" aria-current="page">Human Resources</a>
+        <a class="side-link" href="#sales">Sales</a>
+        <a class="side-link" href="#products">Products</a>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <p class="breadcrumbs">HOPE Inc. <span>/</span> Human Resources <span>/</span> Employees</p>
+        <div class="profile"><span>Jordan Lee</span><span class="role-badge">Admin / Superadmin</span><span class="tag">Wireframe</span></div>
+      </header>
+
+      <main class="content">
+        <header class="page-heading">
+          <div>
+            <p class="eyebrow">Human Resources / Employees</p>
+            <h1>Employee wireframes</h1>
+            <p>Low-fidelity screen states for employee lists, forms, history, and profiles.</p>
+          </div>
+          <span class="tag">S3-UIX-02</span>
+        </header>
+        <aside class="note" role="note">
+          <strong>Wireframe note:</strong> Sample employee and job-history values come from the HR demo seed. Status, audit stamps, rights, and error states are shown as role/state examples and are not live records.
+        </aside>
+
+        <div class="screen-tabs" role="tablist" aria-label="Employee wireframe screens">
+          <button class="screen-tab" id="tab-employee-admin" type="button" role="tab" aria-selected="true" aria-controls="screen-employee-admin" tabindex="0">Admin list</button>
+          <button class="screen-tab" id="tab-employee-user" type="button" role="tab" aria-selected="false" aria-controls="screen-employee-user" tabindex="-1">User list</button>
+          <button class="screen-tab" id="tab-employee-form" type="button" role="tab" aria-selected="false" aria-controls="screen-employee-form" tabindex="-1">Add / Edit</button>
+          <button class="screen-tab" id="tab-separation" type="button" role="tab" aria-selected="false" aria-controls="screen-separation" tabindex="-1">Separation</button>
+          <button class="screen-tab" id="tab-employee-delete" type="button" role="tab" aria-selected="false" aria-controls="screen-employee-delete" tabindex="-1">Delete states</button>
+          <button class="screen-tab" id="tab-job-history" type="button" role="tab" aria-selected="false" aria-controls="screen-job-history" tabindex="-1">Job history</button>
+          <button class="screen-tab" id="tab-admin-profile" type="button" role="tab" aria-selected="false" aria-controls="screen-admin-profile" tabindex="-1">Admin profile</button>
+          <button class="screen-tab" id="tab-user-profile" type="button" role="tab" aria-selected="false" aria-controls="screen-user-profile" tabindex="-1">User profile</button>
+          <button class="screen-tab" id="tab-empty-not-found" type="button" role="tab" aria-selected="false" aria-controls="screen-empty-not-found" tabindex="-1">Empty / Not found</button>
+        </div>
+
+        <section class="screen" id="screen-employee-admin" role="tabpanel" aria-labelledby="tab-employee-admin" tabindex="0">
+          <header class="screen-heading">
+            <div><h2>Employees</h2><p>Administrative list with record status, audit stamp, and restoration.</p></div>
+            <button class="button primary" type="button">+ Add Employee</button>
+          </header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin · Inactive rows are shaded; Restore is shown for deleted employee records.</p>
+          <form class="toolbar" aria-label="Employee search and filters">
+            <label class="field">Search<input class="input" type="search" placeholder="Employee number or name"></label>
+            <label class="field">Employment<select class="select"><option>All</option><option>Current</option><option>Separated</option></select></label>
+            <label class="field">Gender<select class="select"><option>All</option><option>M</option><option>F</option></select></label>
+            <button class="button primary" type="button">Apply filters</button>
+          </form>
+          <div class="status-row" role="group" aria-label="Employee status filter">
+            <span class="status-row-label">Status:</span>
+            <button class="status-tab" type="button" aria-pressed="false">Active <span class="count">(3)</span></button>
+            <button class="status-tab" type="button" aria-pressed="false">Inactive <span class="count">(1)</span></button>
+            <button class="status-tab" type="button" aria-pressed="true">All <span class="count">(4)</span></button>
+          </div>
+          <div class="table-card"><div class="table-scroll">
+            <table>
+              <caption class="sr-only">Admin employee list with Status and Stamp columns</caption>
+              <colgroup><col style="width:11%"><col style="width:12%"><col style="width:12%"><col style="width:8%"><col style="width:12%"><col style="width:13%"><col style="width:9%"><col style="width:9%"><col style="width:14%"></colgroup>
+              <thead><tr><th scope="col">Emp No</th><th scope="col">Last Name</th><th scope="col">First Name</th><th scope="col">Gender</th><th scope="col">Hire Date</th><th scope="col">Separation Date</th><th scope="col">Status</th><th scope="col">Stamp</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                <tr data-status="Active"><td>D9001</td><td>Cruz</td><td>Elena</td><td>F</td><td>2024-01-15</td><td>—</td><td><span class="status-pill">Active</span></td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small" type="button">Separation</button><button class="button small" type="button">History</button><button class="button small danger" type="button">Delete</button></div></td></tr>
+                <tr data-status="Active"><td>D9002</td><td>Reyes</td><td>Marco</td><td>M</td><td>2024-03-04</td><td>—</td><td><span class="status-pill">Active</span></td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small" type="button">Separation</button><button class="button small" type="button">History</button><button class="button small danger" type="button">Delete</button></div></td></tr>
+                <tr data-status="Active"><td>D9003</td><td>Lim</td><td>Sofia</td><td>F</td><td>2023-06-12</td><td>2025-12-31</td><td><span class="status-pill">Active</span></td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small" type="button">Separation</button><button class="button small" type="button">History</button><button class="button small danger" type="button">Delete</button></div></td></tr>
+                <tr data-status="Inactive"><td>—</td><td colspan="2"><strong>Deleted employee example</strong><br><span class="help">Illustrative state; no deleted employee in demo seed</span></td><td>—</td><td>—</td><td>—</td><td><span class="status-pill">Inactive</span></td><td>—</td><td><div class="actions"><button class="button small" type="button">Restore</button></div></td></tr>
+              </tbody>
+            </table>
+          </div></div>
+          <p class="footer-note">Counts and the inactive row are illustrative; employee sample values are from the demo seed.</p>
+        </section>
+
+        <section class="screen" id="screen-employee-user" role="tabpanel" aria-labelledby="tab-employee-user" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Employees</h2><p>User view shows active employees only.</p></div></header>
+          <p class="who"><strong>Role:</strong> HR User · Example rights granted: employee edit and job-history view. No Status or Stamp columns; only controls matching granted rights are shown.</p>
+          <form class="toolbar" aria-label="Employee search and filters">
+            <label class="field">Search<input class="input" type="search" placeholder="Employee number or name"></label>
+            <label class="field">Employment<select class="select"><option>All</option><option>Current</option><option>Separated</option></select></label>
+            <label class="field">Gender<select class="select"><option>All</option><option>M</option><option>F</option></select></label>
+            <button class="button primary" type="button">Apply filters</button>
+          </form>
+          <div class="table-card"><div class="table-scroll">
+            <table>
+              <caption class="sr-only">Active employees available to an HR User; no Status or Stamp columns</caption>
+              <colgroup><col style="width:13%"><col style="width:15%"><col style="width:15%"><col style="width:9%"><col style="width:16%"><col style="width:17%"><col style="width:15%"></colgroup>
+              <thead><tr><th scope="col">Emp No</th><th scope="col">Last Name</th><th scope="col">First Name</th><th scope="col">Gender</th><th scope="col">Hire Date</th><th scope="col">Separation Date</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                <tr><td>D9001</td><td>Cruz</td><td>Elena</td><td>F</td><td>2024-01-15</td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small" type="button">Separation</button><button class="button small" type="button">History</button></div></td></tr>
+                <tr><td>D9002</td><td>Reyes</td><td>Marco</td><td>M</td><td>2024-03-04</td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small" type="button">Separation</button><button class="button small" type="button">History</button></div></td></tr>
+                <tr><td>D9003</td><td>Lim</td><td>Sofia</td><td>F</td><td>2023-06-12</td><td>2025-12-31 <span class="status-pill">Separated</span></td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small" type="button">Separation</button><button class="button small" type="button">History</button></div></td></tr>
+                <tr><td>D9004</td><td>Tan</td><td>Daniel</td><td>M</td><td>2025-02-10</td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small" type="button">Separation</button><button class="button small" type="button">History</button></div></td></tr>
+              </tbody>
+            </table>
+          </div></div>
+          <p class="footer-note">Add Employee, Delete, and job-history add/edit/delete controls are not shown for this example rights set.</p>
+        </section>
+
+        <section class="screen" id="screen-employee-form" role="tabpanel" aria-labelledby="tab-employee-form" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Employee form</h2><p>Add and edit states use the employee fields from the application.</p></div></header>
+          <p class="who"><strong>Role:</strong> Authorized HR User · Add assigns an employee number on save; edit keeps the employee number locked.</p>
+          <div class="form-grid">
+            <section class="dialog-card form-card" aria-labelledby="add-employee-title">
+              <header class="dialog-head"><div><h3 id="add-employee-title">Add Employee</h3><p>Enter the new employee details.</p></div><button class="button small" type="button">Close</button></header>
+              <form class="dialog-form">
+                <label class="field">Employee No<input class="input readonly" type="text" value="Preview only" readonly><span class="help">Preview only; assigned when you save.</span></label>
+                <label class="field">Last Name<input class="input" type="text" value="Cruz" maxlength="15" required></label>
+                <label class="field">First Name<input class="input" type="text" value="Elena" maxlength="15" required></label>
+                <label class="field">Gender<select class="select" required><option>Select gender</option><option selected>Female (F)</option><option>Male (M)</option></select></label>
+                <label class="field">Birth Date<input class="input" type="date" value="1992-04-18" required></label>
+                <label class="field">Hire Date<input class="input" type="date" value="2024-01-15" required></label>
+                <div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save Employee</button></div>
+              </form>
+            </section>
+            <section class="dialog-card form-card" aria-labelledby="edit-employee-title">
+              <header class="dialog-head"><div><h3 id="edit-employee-title">Edit Employee</h3><p>Update the employee details.</p></div><button class="button small" type="button">Close</button></header>
+              <form class="dialog-form">
+                <label class="field">Employee No<input class="input readonly" type="text" value="D9001" readonly aria-readonly="true"><span class="help">Employee number is locked.</span></label>
+                <label class="field">Last Name<input class="input" type="text" value="Cruz" maxlength="15" required></label>
+                <label class="field">First Name<input class="input" type="text" value="Elena" maxlength="15" required></label>
+                <label class="field">Gender<select class="select" required><option>Select gender</option><option selected>Female (F)</option><option>Male (M)</option></select></label>
+                <label class="field">Birth Date<input class="input" type="date" value="1992-04-18" required></label>
+                <label class="field">Hire Date<input class="input" type="date" value="2024-01-15" required></label>
+                <div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save Employee</button></div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-separation" role="tabpanel" aria-labelledby="tab-separation" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Separation date</h2><p>Set, clear, or review the separation date for an active employee.</p></div></header>
+          <p class="who"><strong>Role:</strong> Authorized HR User · The Clear separation date control is unavailable when no separation date exists.</p>
+          <div class="dialog-stage">
+            <section class="dialog-card compact" role="dialog" aria-modal="false" aria-labelledby="separation-title">
+              <header class="dialog-head"><div><h3 id="separation-title">Separation date</h3><p>Employee D9003 · Sofia Lim</p></div><button class="button small" type="button">Close</button></header>
+              <form class="dialog-form">
+                <label class="field">Separation Date<input class="input" type="date" value="2025-12-31" aria-describedby="hire-date-hint separation-error"></label>
+                <p class="help" id="hire-date-hint">Hire date: 2023-06-12</p>
+                <p class="error-sample" id="separation-error" role="alert">Separation date cannot be before the hire date.</p>
+                <div class="dialog-actions"><button class="button" type="button">Clear separation date</button><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save</button></div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-employee-delete" role="tabpanel" aria-labelledby="tab-employee-delete" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Employee delete states</h2><p>Confirmation example and blocked-state example.</p></div></header>
+          <p class="who"><strong>Role:</strong> Authorized HR User for delete confirmation; block feedback is an illustrative requested state.</p>
+          <div class="mini-grid">
+            <div class="dialog-stage">
+              <section class="dialog-card compact" role="dialog" aria-modal="false" aria-labelledby="delete-employee-title">
+                <h3 id="delete-employee-title">Delete employee?</h3>
+                <p class="dialog-copy">D9002 Marco Reyes will be marked inactive. An Admin can restore it later.</p>
+                <div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary danger" type="button">Delete employee</button></div>
+              </section>
+            </div>
+            <section class="detail-card" aria-labelledby="blocked-delete-title">
+              <h3 id="blocked-delete-title">Delete blocked</h3>
+              <p class="dialog-copy">This employee cannot be deleted while active job history or sales records exist.</p>
+              <p class="error-sample" role="alert">Delete is unavailable while related active records remain.</p>
+              <p class="sample-warning">Illustrative blocker state requested for this wireframe; the employee delete confirmation source does not expose this exact message.</p>
+              <div class="dialog-actions"><button class="button" type="button" disabled>Delete employee</button></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-job-history" role="tabpanel" aria-labelledby="tab-job-history" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Job history</h2><p>Newest effective date first; administrative status and stamp controls included.</p></div><button class="button primary" type="button">+ Add history</button></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin · Admin can restore inactive history. Edit locks Job and Effective date.</p>
+          <div class="status-row" role="group" aria-label="Job history status">
+            <button class="status-tab" type="button" aria-pressed="false">Active (2)</button>
+            <button class="status-tab" type="button" aria-pressed="false">Inactive (1)</button>
+            <button class="status-tab" type="button" aria-pressed="true">All (3)</button>
+            <span class="count">Employee D9001 · Elena Cruz</span>
+          </div>
+          <div class="table-card"><div class="table-scroll">
+            <table class="history-table">
+              <caption class="sr-only">Job history for employee D9001 ordered newest first</caption>
+              <colgroup><col style="width:18%"><col style="width:17%"><col style="width:12%"><col style="width:17%"><col style="width:10%"><col style="width:10%"><col style="width:16%"></colgroup>
+              <thead><tr><th scope="col">Job</th><th scope="col">Department</th><th scope="col">Salary</th><th scope="col">Effective Date</th><th scope="col">Status</th><th scope="col">Stamp</th><th scope="col">Actions</th></tr></thead>
+              <tbody>
+                <tr><td>MGR — Manager</td><td>HRD — Human Resource</td><td>56000.00</td><td>2025-07-01</td><td>Active</td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small danger" type="button">Delete</button></div></td></tr>
+                <tr><td>HRS — HR Specialist</td><td>HRD — Human Resource</td><td>42000.00</td><td>2024-01-15</td><td>Active</td><td>—</td><td><div class="actions"><button class="button small" type="button">Edit</button><button class="button small danger" type="button">Delete</button></div></td></tr>
+                <tr data-status="Inactive"><td>— (example inactive)</td><td>—</td><td>—</td><td>—</td><td>Inactive</td><td>—</td><td><div class="actions"><button class="button small" type="button">Restore</button></div></td></tr>
+              </tbody>
+            </table>
+          </div></div>
+          <div class="mini-grid" style="margin-top:14px">
+            <section class="dialog-card">
+              <h3>Add job history</h3>
+              <form class="dialog-form">
+                <label class="field">Job<select class="select"><option>Select a job</option><option>HRS — HR Specialist</option><option>MGR — Manager</option></select></label>
+                <label class="field">Effective date<input class="input" type="date"></label>
+                <label class="field">Salary<input class="input" type="number" min="0" max="99999999.99" step="0.01"></label>
+                <label class="field">Department<select class="select"><option>Select a department</option><option>HRD — Human Resource</option></select></label>
+                <p class="error-sample" role="alert">Duplicate effective date: A job history row already exists for this employee and effective date.</p>
+                <p class="error-sample" role="alert">Effective date cannot be before the employee hire date.</p>
+                <p class="error-sample" role="alert">Salary: Enter a non-negative salary with up to 2 decimal places.</p>
+                <div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Add history</button></div>
+              </form>
+            </section>
+            <section class="dialog-card">
+              <h3>Edit job history</h3>
+              <form class="dialog-form">
+                <label class="field">Job<input class="input readonly" value="MGR — Manager" readonly aria-readonly="true"><span class="help">Job is locked.</span></label>
+                <label class="field">Effective date<input class="input readonly" type="date" value="2025-07-01" readonly disabled><span class="help">Effective date is locked.</span></label>
+                <label class="field">Salary<input class="input" type="number" value="56000.00" min="0" max="99999999.99" step="0.01"></label>
+                <label class="field">Department<select class="select"><option>HRD — Human Resource</option></select></label>
+                <div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save changes</button></div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-admin-profile" role="tabpanel" aria-labelledby="tab-admin-profile" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Employee profile</h2><p>Administrative details, current job, and job timeline.</p></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin · Back to Employees</p>
+          <div class="detail-card" style="margin-bottom:14px">
+            <h3>Elena Cruz <span class="count">Employee No. D9001</span></h3>
+            <h3>Employee details</h3>
+            <dl class="definition-grid">
+              <div><dt>Name</dt><dd>Elena Cruz</dd></div><div><dt>Gender</dt><dd>Female</dd></div>
+              <div><dt>Birth date</dt><dd>1992-04-18</dd></div><div><dt>Hire date</dt><dd>2024-01-15</dd></div>
+              <div><dt>Separation date</dt><dd>—</dd></div><div><dt>Status</dt><dd><span class="status-pill">Active</span></dd></div>
+              <div><dt>Stamp</dt><dd>—</dd></div>
+            </dl>
+          </div>
+          <div class="mini-grid">
+            <section class="detail-card">
+              <h3>Current job</h3>
+              <dl class="definition-grid">
+                <div><dt>Job</dt><dd>MGR — Manager</dd></div><div><dt>Department</dt><dd>HRD — Human Resource</dd></div>
+                <div><dt>Salary</dt><dd>56000.00</dd></div><div><dt>Effective date</dt><dd>2025-07-01</dd></div>
+              </dl>
+            </section>
+            <section class="detail-card">
+              <h3>Job timeline</h3>
+              <ol class="timeline">
+                <li class="timeline-item"><strong>2025-07-01 · MGR — Manager</strong><br>HRD — Human Resource · Salary 56000.00<br><span class="help">Active · Stamp —</span></li>
+                <li class="timeline-item"><strong>2024-01-15 · HRS — HR Specialist</strong><br>HRD — Human Resource · Salary 42000.00<br><span class="help">Active · Stamp —</span></li>
+              </ol>
+            </section>
+          </div>
+          <section class="detail-card" style="margin-top:14px">
+            <h3>Deleted profile state example</h3>
+            <p>Employee details remain visible to Admin / Superadmin. <span class="status-pill">Inactive</span></p>
+            <p class="sample-warning">Illustrative deleted employee state; no deleted employee exists in the demo seed.</p>
+          </section>
+        </section>
+
+        <section class="screen" id="screen-user-profile" role="tabpanel" aria-labelledby="tab-user-profile" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Employee profile</h2><p>User profile varies with the job-history view right.</p></div></header>
+          <p class="who"><strong>Role:</strong> HR User · Profile sample: Elena Cruz, Employee No. D9001</p>
+          <div class="toggle-row" role="group" aria-label="Example job history access state">
+            <span class="status-row-label">View Job History:</span>
+            <button class="mode-tab" type="button" data-profile-mode="on" aria-pressed="true">On</button>
+            <button class="mode-tab" type="button" data-profile-mode="off" aria-pressed="false">Off</button>
+          </div>
+          <section class="detail-card" style="margin-bottom:14px">
+            <h3>Employee details</h3>
+            <dl class="definition-grid">
+              <div><dt>Name</dt><dd>Elena Cruz</dd></div><div><dt>Gender</dt><dd>Female</dd></div>
+              <div><dt>Birth date</dt><dd>1992-04-18</dd></div><div><dt>Hire date</dt><dd>2024-01-15</dd></div>
+              <div><dt>Separation date</dt><dd>—</dd></div>
+            </dl>
+          </section>
+          <div id="user-history-visible">
+            <div class="mini-grid">
+              <section class="detail-card">
+                <h3>Current job</h3>
+                <dl class="definition-grid">
+                  <div><dt>Job</dt><dd>MGR — Manager</dd></div><div><dt>Department</dt><dd>HRD — Human Resource</dd></div>
+                  <div><dt>Salary</dt><dd>56000.00</dd></div><div><dt>Effective date</dt><dd>2025-07-01</dd></div>
+                </dl>
+              </section>
+              <section class="detail-card">
+                <h3>Job timeline</h3>
+                <ol class="timeline">
+                  <li class="timeline-item"><strong>2025-07-01 · MGR — Manager</strong><br>HRD — Human Resource · Salary 56000.00</li>
+                  <li class="timeline-item"><strong>2024-01-15 · HRS — HR Specialist</strong><br>HRD — Human Resource · Salary 42000.00</li>
+                </ol>
+              </section>
+            </div>
+          </div>
+          <div id="user-history-hidden" class="empty-note" hidden>
+            Job history is not available with your current access.
+          </div>
+        </section>
+
+        <section class="screen" id="screen-empty-not-found" role="tabpanel" aria-labelledby="tab-empty-not-found" tabindex="0" hidden>
+          <header class="screen-heading"><div><h2>Empty and not-found states</h2><p>List search with no matches and an unavailable employee record.</p></div></header>
+          <p class="who"><strong>Role:</strong> HR User or Admin / Superadmin · State examples use plain guidance and recovery links.</p>
+          <div class="mini-grid">
+            <section class="empty-note" aria-labelledby="employees-empty-title">
+              <h3 id="employees-empty-title">Employees</h3>
+              <p style="margin-top:10px">No employees found.</p>
+              <a href="#screen-employee-user">Clear search</a>
+            </section>
+            <section class="empty-note" aria-labelledby="employee-not-found-title">
+              <h3 id="employee-not-found-title">Employee not found</h3>
+              <p style="margin-top:10px">We couldn’t find that employee record.</p>
+              <a href="#screen-employee-admin">Back to Employees</a>
+            </section>
+          </div>
+        </section>
+
+        <p class="footer-note">Wireframe only — controls illustrate screen states and are not connected to employee records.</p>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function selectTab(tab, moveFocus = false) {
+        tabs.forEach((item) => {
+          const selected = item === tab;
+          item.setAttribute("aria-selected", String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+        });
+        if (moveFocus) tab.focus();
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(tab));
+        tab.addEventListener("keydown", (event) => {
+          let nextIndex = index;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === "Home") nextIndex = 0;
+          else if (event.key === "End") nextIndex = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          selectTab(tabs[nextIndex], true);
+        });
+      });
+
+      const modeButtons = Array.from(document.querySelectorAll("[data-profile-mode]"));
+      modeButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const showHistory = button.dataset.profileMode === "on";
+          modeButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+          document.getElementById("user-history-visible").hidden = !showHistory;
+          document.getElementById("user-history-hidden").hidden = showHistory;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

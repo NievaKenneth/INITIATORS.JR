@@ -3,8 +3,17 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import AppShell from "@/features/app-shell/AppShell";
+import SaleDetailsManager, {
+  type PricedSaleProduct,
+  type SaleDetailLine,
+} from "@/features/sales/SaleDetailsManager";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
+import { getUserRights } from "@/lib/rights";
+import {
+  addSalesDetailAmounts,
+  calculateSalesDetailLineTotal,
+} from "@/lib/sales-detail-money";
 import {
   getWorkspaceModuleAccess,
   type WorkspaceModuleAccess,
@@ -12,6 +21,18 @@ import {
 
 type SaleDetailPageProps = {
   params: Promise<{ transno: string }>;
+};
+
+type SaleDetailRow = {
+  prodcode: string;
+  quantity: number | string;
+};
+
+type PricedProductRow = {
+  prodcode: string;
+  description: string | null;
+  unit: string | null;
+  unitprice: number | string;
 };
 
 export default function SaleDetailPage({ params }: SaleDetailPageProps) {
@@ -116,6 +137,107 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
     .filter(Boolean)
     .join(" ");
 
+  const isAdmin = appUser.role_code === "admin" ||
+    appUser.role_code === "superadmin";
+  let canViewDetails = isAdmin;
+  let canAddDetail = isAdmin;
+  let canEditDetail = isAdmin;
+  let canDeleteDetail = isAdmin;
+
+  if (!isAdmin) {
+    try {
+      const rights = await getUserRights(appUser.user_id);
+      canViewDetails = rights.includes("sales.saleDetail.view");
+      if (canViewDetails) {
+        canAddDetail = rights.includes("sales.saleDetail.add");
+        canEditDetail = rights.includes("sales.saleDetail.edit");
+        canDeleteDetail = rights.includes("sales.saleDetail.delete");
+      }
+    } catch (error) {
+      console.error("Unable to verify the user's sale detail rights.", error);
+      throw new Error("Unable to verify sale detail permissions.");
+    }
+  }
+
+  let saleDetailLines: SaleDetailLine[] = [];
+  let saleDetailProducts: PricedSaleProduct[] = [];
+  let saleTotal = "0.00";
+
+  if (canViewDetails) {
+    const detailResult = await admin
+      .from("salesdetail_active")
+      .select("prodcode, quantity")
+      .eq("transno", sale.transno)
+      .order("prodcode");
+
+    if (detailResult.error) {
+      console.error("Unable to load sale details.", {
+        code: detailResult.error.code,
+      });
+      throw new Error("Unable to load sale details.");
+    }
+
+    const rawLines: SaleDetailRow[] = detailResult.data ?? [];
+    const activeProductCodes = rawLines.map(({ prodcode }) => prodcode);
+    const pricesResult = await admin.rpc(
+      "sales_products_priced_as_of",
+      {
+        p_salesdate: sale.salesdate,
+        p_prodcodes: canAddDetail ? null : activeProductCodes,
+      },
+    );
+
+    if (pricesResult.error) {
+      console.error("Unable to load sale detail prices.", {
+        message: pricesResult.error.message,
+        code: pricesResult.error.code,
+      });
+      throw new Error("Unable to load sale detail prices.");
+    }
+
+    const priceRows: PricedProductRow[] = pricesResult.data ?? [];
+    const pricedProducts: PricedSaleProduct[] = priceRows.map((product) => ({
+      prodcode: product.prodcode,
+      description: product.description ?? "",
+      unit: product.unit ?? "",
+      unitprice: String(product.unitprice),
+    }));
+    const pricedProductsByCode = new Map<string, PricedSaleProduct>(
+      pricedProducts.map((product) => [product.prodcode, product]),
+    );
+
+    saleDetailLines = rawLines.map((line) => {
+      const product = pricedProductsByCode.get(line.prodcode);
+      if (!product || !Number.isFinite(Number(product.unitprice))) {
+        console.error("Sale detail product has no price for the sale date.", {
+          transno: sale.transno,
+          prodcode: line.prodcode,
+        });
+        throw new Error("Unable to load sale detail prices.");
+      }
+
+      const quantity = String(line.quantity);
+      const lineTotal = calculateSalesDetailLineTotal(
+        quantity,
+        product.unitprice,
+      );
+      saleTotal = addSalesDetailAmounts(saleTotal, lineTotal);
+
+      return {
+        ...product,
+        quantity,
+        lineTotal,
+      };
+    });
+
+    if (canAddDetail) {
+      const activeCodeSet = new Set(activeProductCodes);
+      saleDetailProducts = pricedProducts.filter(
+        (product) => !activeCodeSet.has(product.prodcode),
+      );
+    }
+  }
+
   return (
     <AppShell
       appUser={appUser}
@@ -174,10 +296,24 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
           </section>
 
           <section className="mt-5 rounded-[10px] border border-hope-border bg-white p-5 shadow-[0_2px_10px_rgb(20_45_39_/_5%)] sm:p-8">
-            <h2 className="text-lg font-semibold text-hope-forest">Details</h2>
-            <p className="mt-2 text-sm text-hope-ink/75">
-              Line items come in S4-DEV-02.
-            </p>
+            <h2 className="mb-5 text-lg font-semibold text-hope-forest">
+              Sale Details
+            </h2>
+            {canViewDetails ? (
+              <SaleDetailsManager
+                transno={sale.transno}
+                lines={saleDetailLines}
+                products={saleDetailProducts}
+                saleTotal={saleTotal}
+                canAdd={canAddDetail}
+                canEdit={canEditDetail}
+                canDelete={canDeleteDetail}
+              />
+            ) : (
+              <p className="text-sm text-hope-ink/75">
+                You do not have access to Sale Details.
+              </p>
+            )}
           </section>
 
           <Link

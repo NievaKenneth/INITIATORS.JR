@@ -30,6 +30,9 @@ export function getWorkspaceModuleHref(moduleCode: string) {
   if (moduleCode === "sales") {
     return "/sales";
   }
+  if (moduleCode === "reports") {
+    return "/reports";
+  }
 
   return `/modules/${encodeURIComponent(moduleCode)}`;
 }

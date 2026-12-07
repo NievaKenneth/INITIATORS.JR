@@ -26,3 +26,54 @@
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  #app-sidebar-container,
+  #app-header,
+  .print-hide {
+    display: none !important;
+  }
+
+  .report-print {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    padding: 0 !important;
+    color: #111 !important;
+    box-shadow: none !important;
+  }
+
+  .report-print table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .report-print th,
+  .report-print td {
+    border-bottom: 1px solid #999;
+    padding: 6px 8px;
+    color: #111 !important;
+    text-align: left;
+  }
+
+  .report-print thead {
+    display: table-header-group;
+  }
+
+  .report-print tr {
+    break-inside: avoid;
+  }
+}

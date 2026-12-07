@@ -11,6 +11,18 @@ function toCents(value: DecimalInput): bigint {
   return whole * BigInt(100) + fraction;
 }
 
+function toSignedCents(value: DecimalInput): bigint {
+  const match = /^(-?)(0|[1-9]\d*)(?:\.(\d{1,2}))?$/.exec(String(value));
+  if (!match) {
+    throw new Error("Expected a signed decimal with up to 2 decimals.");
+  }
+
+  const whole = BigInt(match[2]);
+  const fraction = BigInt((match[3] ?? "").padEnd(2, "0") || "0");
+  const cents = whole * BigInt(100) + fraction;
+  return match[1] === "-" ? -cents : cents;
+}
+
 function toTenThousandths(value: DecimalInput): bigint {
   const match = /^(0|[1-9]\d*)(?:\.(\d{1,4}))?$/.exec(String(value));
   if (!match) {
@@ -28,6 +40,11 @@ function formatCents(value: bigint): string {
   return `${whole}.${fraction}`;
 }
 
+function formatSignedCents(value: bigint): string {
+  const absoluteValue = value < 0 ? -value : value;
+  return `${value < 0 ? "-" : ""}${formatCents(absoluteValue)}`;
+}
+
 function formatTenThousandths(value: bigint): string {
   const whole = value / BigInt(10000);
   const fraction = (value % BigInt(10000)).toString().padStart(4, "0");
@@ -37,6 +54,10 @@ function formatTenThousandths(value: bigint): string {
 
 export function formatSalesDetailAmount(value: DecimalInput): string {
   return formatCents(toCents(value));
+}
+
+export function formatSignedSalesDetailAmount(value: DecimalInput): string {
+  return formatSignedCents(toSignedCents(value));
 }
 
 export function formatSalesDetailTotal(value: DecimalInput): string {

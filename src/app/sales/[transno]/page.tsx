@@ -44,6 +44,13 @@ type SalePaymentRow = {
   amount: number | string | null;
 };
 
+type SaleBalanceRow = {
+  sales_total: number | string;
+  total_paid: number | string;
+  balance: number | string;
+  payment_status: string;
+};
+
 export default function SaleDetailPage({ params }: SaleDetailPageProps) {
   return (
     <Suspense
@@ -175,7 +182,10 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
   let saleDetailProducts: PricedSaleProduct[] = [];
   let saleTotal = "0.00";
   let payments: SalePayment[] = [];
+  let transactionSalesTotal = "0.00";
   let totalPaid = "0.00";
+  let balance = "0.00";
+  let paymentStatus = "Unpaid";
   const today = new Date().toISOString().slice(0, 10);
 
   if (canViewDetails) {
@@ -272,11 +282,31 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
       amount:
         payment.amount === null ? null : String(payment.amount),
     }));
-    for (const payment of payments) {
-      if (payment.amount !== null) {
-        totalPaid = addSalesDetailAmounts(totalPaid, payment.amount);
-      }
+
+    const balanceResult = await admin
+      .from("v_sales_payment_balance")
+      .select("sales_total, total_paid, balance, payment_status")
+      .eq("transno", sale.transno)
+      .maybeSingle();
+
+    if (balanceResult.error) {
+      console.error("Unable to load sale balance.", {
+        code: balanceResult.error.code,
+      });
+      throw new Error("Unable to load sale balance.");
     }
+    if (!balanceResult.data) {
+      console.error("No active sale balance was returned.", {
+        transno: sale.transno,
+      });
+      throw new Error("Unable to load sale balance.");
+    }
+
+    const saleBalance = balanceResult.data as SaleBalanceRow;
+    transactionSalesTotal = String(saleBalance.sales_total);
+    totalPaid = String(saleBalance.total_paid);
+    balance = String(saleBalance.balance);
+    paymentStatus = saleBalance.payment_status;
   }
 
   return (
@@ -365,7 +395,10 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
               <PaymentsManager
                 transno={sale.transno}
                 payments={payments}
+                salesTotal={transactionSalesTotal}
                 totalPaid={totalPaid}
+                balance={balance}
+                paymentStatus={paymentStatus}
                 today={today}
                 canRecord={canRecordPayment}
               />

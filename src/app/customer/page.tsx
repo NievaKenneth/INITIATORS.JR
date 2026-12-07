@@ -8,6 +8,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentAppUser } from "@/lib/supabase/profile";
 import { hasRight } from "@/lib/rights";
 import {
+  formatSalesDetailAmount,
+  formatSignedSalesDetailAmount,
+} from "@/lib/sales-detail-money";
+import {
   getWorkspaceModuleAccess,
   type WorkspaceModuleAccess,
 } from "@/lib/workspace";
@@ -39,6 +43,14 @@ type CustomerCounts = {
   active: number;
   inactive: number;
   all: number;
+};
+
+type CustomerBalanceRow = {
+  custno: string;
+  custname: string | null;
+  total_sales: number | string;
+  total_paid: number | string;
+  balance: number | string;
 };
 
 function firstValue(value: SearchParam) {
@@ -273,11 +285,13 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
   let canAdd = isAdmin;
   let canEdit = isAdmin;
   let canDelete = isAdmin;
+  let canViewBalances = isAdmin;
   if (!isAdmin) {
-    [canAdd, canEdit, canDelete] = await Promise.all([
+    [canAdd, canEdit, canDelete, canViewBalances] = await Promise.all([
       hasRight(appUser.user_id, "customer.add"),
       hasRight(appUser.user_id, "customer.edit"),
       hasRight(appUser.user_id, "customer.delete"),
+      hasRight(appUser.user_id, "sales.saleDetail.view"),
     ]);
   }
 
@@ -302,6 +316,30 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
   const rows = isAdmin
     ? await getAdminCustomers(admin, searchFilter, payterm, status)
     : await getActiveCustomers(admin, searchFilter, payterm);
+  const activeCustomerNumbers = rows
+    .filter((row) => row.is_deleted !== true)
+    .map(({ custno }) => custno);
+  let customerBalances: CustomerBalanceRow[] = [];
+
+  if (canViewBalances && activeCustomerNumbers.length > 0) {
+    const balanceResult = await admin
+      .from("v_customer_sales_payment_balance")
+      .select("custno, custname, total_sales, total_paid, balance")
+      .in("custno", activeCustomerNumbers)
+      .order("custno");
+
+    if (balanceResult.error) {
+      console.error("Unable to load customer balances.", {
+        code: balanceResult.error.code,
+      });
+      throw new Error("Unable to load customer balances.");
+    }
+    if (!balanceResult.data) {
+      throw new Error("Customer balance query returned no result.");
+    }
+
+    customerBalances = balanceResult.data as CustomerBalanceRow[];
+  }
 
   return (
     <AppShell
@@ -483,6 +521,79 @@ async function CustomerPageContent({ searchParams }: CustomerPageProps) {
               </table>
             </div>
           </section>
+
+          {canViewBalances ? (
+            <section className="mt-5 overflow-hidden rounded-[10px] border border-hope-border bg-white shadow-[0_2px_10px_rgb(20_45_39_/_5%)]">
+              <header className="px-5 pt-5 sm:px-6">
+                <h2 className="text-lg font-semibold text-hope-forest">
+                  Customer Balances
+                </h2>
+                <p className="mt-1 text-sm text-hope-ink/75">
+                  Totals for active sales of the customers shown above.
+                </p>
+              </header>
+              <div className="overflow-x-auto p-5 sm:p-6">
+                <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+                  <thead className="bg-hope-sage text-xs font-bold tracking-[0.06em] text-hope-forest uppercase">
+                    <tr>
+                      <th className="px-4 py-3" scope="col">Cust No</th>
+                      <th className="px-4 py-3" scope="col">Customer Name</th>
+                      <th className="px-4 py-3" scope="col">Total Sales</th>
+                      <th className="px-4 py-3" scope="col">Total Paid</th>
+                      <th className="px-4 py-3" scope="col">Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-hope-border">
+                    {customerBalances.length === 0 ? (
+                      <tr>
+                        <td
+                          className="px-4 py-8 text-center text-sm text-hope-ink/75"
+                          colSpan={5}
+                        >
+                          No active customer balances for this filter.
+                        </td>
+                      </tr>
+                    ) : (
+                      customerBalances.map((customer) => (
+                        <tr
+                          className="hover:bg-hope-sage/30"
+                          key={customer.custno}
+                        >
+                          <td className="px-4 py-3 font-medium text-hope-forest">
+                            {customer.custno}
+                          </td>
+                          <td className="px-4 py-3">
+                            {customer.custname ?? ""}
+                          </td>
+                          <td className="px-4 py-3">
+                            {formatSalesDetailAmount(
+                              String(customer.total_sales),
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            {formatSalesDetailAmount(
+                              String(customer.total_paid),
+                            )}
+                          </td>
+                          <td
+                            className={`px-4 py-3 ${
+                              String(customer.balance).startsWith("-")
+                                ? "font-semibold text-red-700"
+                                : ""
+                            }`}
+                          >
+                            {formatSignedSalesDetailAmount(
+                              String(customer.balance),
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : null}
         </section>
       </main>
     </AppShell>

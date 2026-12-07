@@ -26,6 +26,14 @@ type SaleDetailPageProps = {
   params: Promise<{ transno: string }>;
 };
 
+type SaleHeader = {
+  transno: string;
+  salesdate: string | null;
+  custno: string | null;
+  empno: string | null;
+  is_deleted?: boolean;
+};
+
 type SaleDetailRow = {
   prodcode: string;
   quantity: number | string;
@@ -101,20 +109,32 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
     notFound();
   }
 
+  const isAdmin =
+    appUser.role_code === "admin" || appUser.role_code === "superadmin";
   const admin = createAdminClient();
-  const { data: sale, error: saleError } = await admin
-    .from("sales_active")
-    .select("transno, salesdate, custno, empno")
-    .eq("transno", transno)
-    .maybeSingle();
+  const saleResult = isAdmin
+    ? await admin
+        .from("sales")
+        .select("transno, salesdate, custno, empno, is_deleted")
+        .eq("transno", transno)
+        .maybeSingle()
+    : await admin
+        .from("sales_active")
+        .select("transno, salesdate, custno, empno")
+        .eq("transno", transno)
+        .maybeSingle();
 
-  if (saleError) {
-    console.error("Unable to load sale header.", { code: saleError.code });
+  if (saleResult.error) {
+    console.error("Unable to load sale header.", {
+      code: saleResult.error.code,
+    });
     throw new Error("Unable to load sale header.");
   }
+  const sale = saleResult.data as SaleHeader | null;
   if (!sale) {
     notFound();
   }
+  const saleIsDeleted = isAdmin && sale.is_deleted === true;
 
   const [
     { data: customer, error: customerError },
@@ -153,8 +173,6 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
     .filter(Boolean)
     .join(" ");
 
-  const isAdmin = appUser.role_code === "admin" ||
-    appUser.role_code === "superadmin";
   let canViewDetails = isAdmin;
   let canAddDetail = isAdmin;
   let canEditDetail = isAdmin;
@@ -176,6 +194,13 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
       console.error("Unable to verify the user's sale detail rights.", error);
       throw new Error("Unable to verify sale detail permissions.");
     }
+  }
+
+  if (saleIsDeleted) {
+    canAddDetail = false;
+    canEditDetail = false;
+    canDeleteDetail = false;
+    canRecordPayment = false;
   }
 
   let saleDetailLines: SaleDetailLine[] = [];
@@ -283,30 +308,32 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
         payment.amount === null ? null : String(payment.amount),
     }));
 
-    const balanceResult = await admin
-      .from("v_sales_payment_balance")
-      .select("sales_total, total_paid, balance, payment_status")
-      .eq("transno", sale.transno)
-      .maybeSingle();
+    if (!saleIsDeleted) {
+      const balanceResult = await admin
+        .from("v_sales_payment_balance")
+        .select("sales_total, total_paid, balance, payment_status")
+        .eq("transno", sale.transno)
+        .maybeSingle();
 
-    if (balanceResult.error) {
-      console.error("Unable to load sale balance.", {
-        code: balanceResult.error.code,
-      });
-      throw new Error("Unable to load sale balance.");
-    }
-    if (!balanceResult.data) {
-      console.error("No active sale balance was returned.", {
-        transno: sale.transno,
-      });
-      throw new Error("Unable to load sale balance.");
-    }
+      if (balanceResult.error) {
+        console.error("Unable to load sale balance.", {
+          code: balanceResult.error.code,
+        });
+        throw new Error("Unable to load sale balance.");
+      }
+      if (!balanceResult.data) {
+        console.error("No active sale balance was returned.", {
+          transno: sale.transno,
+        });
+        throw new Error("Unable to load sale balance.");
+      }
 
-    const saleBalance = balanceResult.data as SaleBalanceRow;
-    transactionSalesTotal = String(saleBalance.sales_total);
-    totalPaid = String(saleBalance.total_paid);
-    balance = String(saleBalance.balance);
-    paymentStatus = saleBalance.payment_status;
+      const saleBalance = balanceResult.data as SaleBalanceRow;
+      transactionSalesTotal = String(saleBalance.sales_total);
+      totalPaid = String(saleBalance.total_paid);
+      balance = String(saleBalance.balance);
+      paymentStatus = saleBalance.payment_status;
+    }
   }
 
   return (
@@ -325,8 +352,15 @@ async function SaleDetailPageContent({ params }: SaleDetailPageProps) {
               Sale {sale.transno}
             </h1>
             <p className="mt-2 text-sm leading-6 text-hope-ink/80">
-              Sale header details.
+              {saleIsDeleted
+                ? "This sale is inactive and read-only."
+                : "Sale header details."}
             </p>
+            {saleIsDeleted ? (
+              <span className="mt-3 inline-flex rounded-full bg-hope-gold/20 px-2 py-0.5 text-xs font-semibold text-hope-forest">
+                Inactive
+              </span>
+            ) : null}
           </header>
 
           <section className="rounded-[10px] border border-hope-border bg-white p-5 shadow-[0_2px_10px_rgb(20_45_39_/_5%)] sm:p-8">

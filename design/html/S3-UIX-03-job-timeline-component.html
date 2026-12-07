@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity job timeline component states for the HOPE Inc. ERP employee profile.">
+  <title>HOPE Inc. ERP — Job Timeline Component</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #e8e8e8;
+      --surface: #f7f7f7;
+      --fill: #ededed;
+      --fill-strong: #dedede;
+      --line: #999;
+      --ink: #222;
+      --muted: #555;
+      --focus: #111;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 15px/1.5 Arial, Helvetica, sans-serif;
+    }
+    button { font: inherit; }
+    .page { width: min(100% - 32px, 1040px); margin: 0 auto; padding: 22px 0 40px; }
+    .topline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; color: var(--muted); font-size: 13px; }
+    .brand, .badge, .tag { border: 1px solid var(--line); background: var(--fill); padding: 3px 8px; }
+    .brand { font-weight: 700; color: var(--ink); }
+    .intro { margin-bottom: 18px; }
+    .eyebrow { margin: 0 0 4px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(22px, 5vw, 30px); line-height: 1.2; }
+    .intro p:last-child { margin: 7px 0 0; color: var(--muted); }
+    .notice { margin: 16px 0 20px; border: 1px solid var(--line); background: var(--fill); padding: 11px 13px; }
+    .screen-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 14px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+    .screen-tab {
+      min-width: 0;
+      min-height: 42px;
+      padding: 7px 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .screen-tab[aria-selected="true"] { border-color: var(--focus); background: var(--fill-strong); font-weight: 700; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .screen { border: 1px solid var(--line); background: var(--surface); padding: clamp(14px, 3vw, 22px); }
+    .screen[hidden] { display: none; }
+    .screen-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+    h3 { margin: 0 0 7px; font-size: 16px; }
+    p { margin: 0 0 10px; }
+    .who { color: var(--muted); font-size: 13px; }
+    .component { margin: 14px 0; padding: 13px; border: 1px solid var(--line); background: #f0f0f0; }
+    .rules { margin: 5px 0 0; padding-left: 19px; }
+    .rules li { margin: 3px 0; }
+    .timeline { margin: 14px 0 0; padding: 0; list-style: none; }
+    .entry { position: relative; margin: 0; padding: 0 0 18px 17px; border-left: 2px solid #888; }
+    .entry:last-child { padding-bottom: 0; border-left-color: transparent; }
+    .entry::before { position: absolute; top: 3px; left: -6px; width: 10px; height: 10px; border: 1px solid #555; border-radius: 50%; background: var(--surface); content: ""; }
+    .entry.current::before { background: #555; }
+    .entry-card { min-width: 0; border: 1px solid #aaa; background: #fff; padding: 10px 12px; }
+    .entry-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 5px; }
+    .date { font-weight: 700; }
+    .entry-title { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+    .entry-data { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin: 8px 0 0; }
+    .entry-data div { min-width: 0; }
+    dt { color: var(--muted); font-size: 12px; font-weight: 700; }
+    dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; }
+    .quiet { color: var(--muted); }
+    .empty-note { margin: 12px 0 0; border: 1px dashed var(--line); background: #fff; padding: 18px; }
+    .inactive { background: #e5e5e5; color: #444; }
+    .inactive .entry-card { background: #eee; }
+    .restore { border: 1px solid #777; background: #f8f8f8; padding: 4px 9px; color: var(--ink); cursor: pointer; }
+    .inline-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .mobile-frame { width: min(100%, 375px); margin: 12px auto 0; border: 1px solid #777; background: var(--page); padding: 10px; }
+    .mobile-frame .entry-data { grid-template-columns: 1fr; gap: 6px; }
+    .mobile-frame .entry-card { padding: 9px; }
+    .mobile-caption { margin: 0 auto 8px; max-width: 375px; color: var(--muted); font-size: 12px; }
+    .footnote { margin-top: 16px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 600px) {
+      .page { width: min(100% - 24px, 1040px); padding-top: 14px; }
+      .screen-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .screen-tab { padding: 7px; font-size: 13px; }
+      .entry-data { grid-template-columns: 1fr; gap: 6px; }
+      .screen { padding: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline"><span class="brand">HOPE Inc. ERP</span><span>Human Resources</span><span aria-hidden="true">/</span><span>Employee profile</span><span aria-hidden="true">/</span><span>Job timeline component</span><span class="badge">Low-fidelity</span></div>
+    <header class="intro">
+      <p class="eyebrow">S3-UIX-03 · Component states</p>
+      <h1>Job timeline</h1>
+      <p>Timeline component only — profile details are intentionally out of scope. Use the tabs to review one state at a time.</p>
+    </header>
+    <aside class="notice" role="note"><strong>Sample data:</strong> Illustrative job-history rows for layout review, not live employee records.</aside>
+
+    <div class="screen-tabs" role="tablist" aria-label="Job timeline states" aria-orientation="horizontal">
+      <button class="screen-tab" id="tab-normal" type="button" role="tab" aria-selected="true" aria-controls="panel-normal" tabindex="0">1 · Normal</button>
+      <button class="screen-tab" id="tab-single" type="button" role="tab" aria-selected="false" aria-controls="panel-single" tabindex="-1">2 · Single entry</button>
+      <button class="screen-tab" id="tab-many" type="button" role="tab" aria-selected="false" aria-controls="panel-many" tabindex="-1">3 · Many entries</button>
+      <button class="screen-tab" id="tab-types" type="button" role="tab" aria-selected="false" aria-controls="panel-types" tabindex="-1">4 · Change types</button>
+      <button class="screen-tab" id="tab-salary" type="button" role="tab" aria-selected="false" aria-controls="panel-salary" tabindex="-1">5 · Optional salary</button>
+      <button class="screen-tab" id="tab-denied" type="button" role="tab" aria-selected="false" aria-controls="panel-denied" tabindex="-1">6 · No View Job History</button>
+      <button class="screen-tab" id="tab-empty" type="button" role="tab" aria-selected="false" aria-controls="panel-empty" tabindex="-1">7 · Empty</button>
+      <button class="screen-tab" id="tab-admin" type="button" role="tab" aria-selected="false" aria-controls="panel-admin" tabindex="-1">8 · Admin / User</button>
+      <button class="screen-tab" id="tab-mobile" type="button" role="tab" aria-selected="false" aria-controls="panel-mobile" tabindex="-1">9 · Mobile 375px</button>
+    </div>
+
+    <section class="screen" id="panel-normal" role="tabpanel" aria-labelledby="tab-normal" tabindex="0">
+      <div class="screen-heading"><h2>Normal timeline · newest first</h2><span class="badge">State 1 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> Admin / Superadmin or HR User with “View Job History”.</p>
+      <aside class="component" role="note" aria-label="Component rules">
+        <h3>Component rules</h3>
+        <ul class="rules">
+          <li><strong>Fields:</strong> Effective date, job (code/name), department (code/name), and salary.</li>
+          <li><strong>Order:</strong> Newest effective date first; tie-break by job code ascending, matching the source query.</li>
+          <li><strong>Current:</strong> The first row is marked “Current job”; this follows the profile’s current-job selection.</li>
+          <li><strong>Spacing:</strong> Keep 18px between cards, 2px between field labels and values, and wrap fields on narrow screens.</li>
+          <li><strong>Visibility:</strong> Only viewers with job-history access see timeline data; Admin / Superadmin may also see inactive rows and restore controls.</li>
+        </ul>
+      </aside>
+      <ol class="timeline" aria-label="Job history, newest first">
+        <li class="entry current"><article class="entry-card">
+          <div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div>
+          <h3 class="entry-title">President</h3>
+          <dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl>
+        </article></li>
+        <li class="entry"><article class="entry-card">
+          <div class="entry-top"><span class="date">2023-08-15</span></div>
+          <h3 class="entry-title">Manager</h3>
+          <dl class="entry-data"><div><dt>Department</dt><dd>Sales Branch 1</dd></div><div><dt>Effective date</dt><dd>2023-08-15</dd></div><div><dt>Salary</dt><dd>$62,000.00</dd></div></dl>
+        </article></li>
+        <li class="entry"><article class="entry-card">
+          <div class="entry-top"><span class="date">2021-02-01</span></div>
+          <h3 class="entry-title">Sales Agent 1</h3>
+          <dl class="entry-data"><div><dt>Department</dt><dd>Warehouse</dd></div><div><dt>Effective date</dt><dd>2021-02-01</dd></div><div><dt>Salary</dt><dd>$38,500.00</dd></div></dl>
+        </article></li>
+      </ol>
+    </section>
+
+    <section class="screen" id="panel-single" role="tabpanel" aria-labelledby="tab-single" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Single history entry</h2><span class="badge">State 2 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> HR User with “View Job History”.</p>
+      <ol class="timeline" aria-label="Job history">
+        <li class="entry current"><article class="entry-card">
+          <div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div>
+          <h3 class="entry-title">President</h3>
+          <dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl>
+        </article></li>
+      </ol>
+    </section>
+
+    <section class="screen" id="panel-many" role="tabpanel" aria-labelledby="tab-many" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Many history entries</h2><span class="badge">State 3 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> HR User with “View Job History”.</p>
+      <p><strong>Choice:</strong> Keep a single vertically scrolling timeline instead of “Show earlier”; it preserves the newest-first context and avoids an extra hidden-content interaction.</p>
+      <ol class="timeline" aria-label="Job history, newest first">
+        <li class="entry current"><article class="entry-card"><div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div><h3 class="entry-title">President</h3><dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2025-01-01</span></div><h3 class="entry-title">Manager</h3><dl class="entry-data"><div><dt>Department</dt><dd>Sales Branch 1</dd></div><div><dt>Effective date</dt><dd>2025-01-01</dd></div><div><dt>Salary</dt><dd>$74,000.00</dd></div></dl></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2023-08-15</span></div><h3 class="entry-title">Manager</h3><dl class="entry-data"><div><dt>Department</dt><dd>Sales Branch 1</dd></div><div><dt>Effective date</dt><dd>2023-08-15</dd></div><div><dt>Salary</dt><dd>$62,000.00</dd></div></dl></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2022-04-10</span></div><h3 class="entry-title">Sales Agent 1</h3><dl class="entry-data"><div><dt>Department</dt><dd>Warehouse</dd></div><div><dt>Effective date</dt><dd>2022-04-10</dd></div><div><dt>Salary</dt><dd>$45,000.00</dd></div></dl></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2021-02-01</span></div><h3 class="entry-title">Sales Agent 1</h3><dl class="entry-data"><div><dt>Department</dt><dd>Warehouse</dd></div><div><dt>Effective date</dt><dd>2021-02-01</dd></div><div><dt>Salary</dt><dd>$38,500.00</dd></div></dl></article></li>
+      </ol>
+    </section>
+
+    <section class="screen" id="panel-types" role="tabpanel" aria-labelledby="tab-types" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Change types</h2><span class="badge">State 4 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> HR User with “View Job History”.</p>
+      <p class="quiet">Rows show recorded job, department, date, and salary values only. A row by itself does not establish whether the change was a promotion, transfer, or another event.</p>
+      <ol class="timeline" aria-label="Plain job history rows">
+        <li class="entry current"><article class="entry-card"><div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div><h3 class="entry-title">President</h3><dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2023-08-15</span></div><h3 class="entry-title">Manager</h3><dl class="entry-data"><div><dt>Department</dt><dd>Sales Branch 1</dd></div><div><dt>Effective date</dt><dd>2023-08-15</dd></div><div><dt>Salary</dt><dd>$62,000.00</dd></div></dl></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2021-02-01</span></div><h3 class="entry-title">Sales Agent 1</h3><dl class="entry-data"><div><dt>Department</dt><dd>Warehouse</dd></div><div><dt>Effective date</dt><dd>2021-02-01</dd></div><div><dt>Salary</dt><dd>$38,500.00</dd></div></dl></article></li>
+      </ol>
+    </section>
+
+    <section class="screen" id="panel-salary" role="tabpanel" aria-labelledby="tab-salary" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Salary change</h2><span class="badge">State 5 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> HR User with “View Job History”.</p>
+      <p class="inline-demo"><span class="tag">optional, not built yet</span><span>Do not imply a salary-delta event from timeline rows alone.</span></p>
+      <ol class="timeline" aria-label="Current job row example">
+        <li class="entry current"><article class="entry-card"><div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div><h3 class="entry-title">President</h3><dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl></article></li>
+      </ol>
+    </section>
+
+    <section class="screen" id="panel-denied" role="tabpanel" aria-labelledby="tab-denied" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Job history unavailable</h2><span class="badge">State 6 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> HR User without “View Job History”.</p>
+      <p class="empty-note">Job history is not available with your current access.</p>
+    </section>
+
+    <section class="screen" id="panel-empty" role="tabpanel" aria-labelledby="tab-empty" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Empty timeline</h2><span class="badge">State 7 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> HR User with “View Job History”.</p>
+      <p class="empty-note">No job history yet</p>
+    </section>
+
+    <section class="screen" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Inactive rows · role comparison</h2><span class="badge">State 8 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> Admin / Superadmin view and HR User view shown for comparison.</p>
+      <h3>Admin / Superadmin</h3>
+      <ol class="timeline" aria-label="Admin history including inactive row">
+        <li class="entry current"><article class="entry-card"><div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div><h3 class="entry-title">President</h3><dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl><p class="quiet">Active</p></article></li>
+        <li class="entry inactive"><article class="entry-card inactive"><div class="entry-top"><span class="date">2023-08-15</span><span class="tag">Inactive / deleted</span></div><h3 class="entry-title">Manager</h3><dl class="entry-data"><div><dt>Department</dt><dd>Sales Branch 1</dd></div><div><dt>Effective date</dt><dd>2023-08-15</dd></div><div><dt>Salary</dt><dd>$62,000.00</dd></div></dl><div class="inline-demo"><span class="quiet">Shaded inactive record</span><button class="restore" type="button" aria-label="Restore inactive Manager history row">Restore</button></div></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2021-02-01</span></div><h3 class="entry-title">Sales Agent 1</h3><dl class="entry-data"><div><dt>Department</dt><dd>Warehouse</dd></div><div><dt>Effective date</dt><dd>2021-02-01</dd></div><div><dt>Salary</dt><dd>$38,500.00</dd></div></dl><p class="quiet">Active</p></article></li>
+      </ol>
+      <h3 style="margin-top:20px">HR User</h3>
+      <p class="who"><strong>Viewer role:</strong> HR User with “View Job History” · inactive/deleted rows are not shown.</p>
+      <ol class="timeline" aria-label="User history without inactive row">
+        <li class="entry current"><article class="entry-card"><div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div><h3 class="entry-title">President</h3><dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl></article></li>
+        <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2021-02-01</span></div><h3 class="entry-title">Sales Agent 1</h3><dl class="entry-data"><div><dt>Department</dt><dd>Warehouse</dd></div><div><dt>Effective date</dt><dd>2021-02-01</dd></div><div><dt>Salary</dt><dd>$38,500.00</dd></div></dl></article></li>
+      </ol>
+    </section>
+
+    <section class="screen" id="panel-mobile" role="tabpanel" aria-labelledby="tab-mobile" tabindex="0" hidden>
+      <div class="screen-heading"><h2>Mobile timeline · 375px</h2><span class="badge">State 9 of 9</span></div>
+      <p class="who"><strong>Viewer role:</strong> HR User with “View Job History”.</p>
+      <p class="mobile-caption">375px content preview · fields stack vertically, tab labels wrap, and cards stay within the viewport.</p>
+      <div class="mobile-frame" aria-label="375 pixel mobile preview">
+        <ol class="timeline" aria-label="Mobile job history, newest first">
+          <li class="entry current"><article class="entry-card"><div class="entry-top"><span class="date">2026-03-01</span><span class="tag">Current job</span></div><h3 class="entry-title">President</h3><dl class="entry-data"><div><dt>Department</dt><dd>Accounting</dd></div><div><dt>Effective date</dt><dd>2026-03-01</dd></div><div><dt>Salary</dt><dd>$95,000.00</dd></div></dl></article></li>
+          <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2023-08-15</span></div><h3 class="entry-title">Manager</h3><dl class="entry-data"><div><dt>Department</dt><dd>Sales Branch 1</dd></div><div><dt>Effective date</dt><dd>2023-08-15</dd></div><div><dt>Salary</dt><dd>$62,000.00</dd></div></dl></article></li>
+          <li class="entry"><article class="entry-card"><div class="entry-top"><span class="date">2021-02-01</span></div><h3 class="entry-title">Sales Agent 1</h3><dl class="entry-data"><div><dt>Department</dt><dd>Warehouse</dd></div><div><dt>Effective date</dt><dd>2021-02-01</dd></div><div><dt>Salary</dt><dd>$38,500.00</dd></div></dl></article></li>
+        </ol>
+      </div>
+    </section>
+    <p class="footnote">Keyboard: use Left / Right Arrow to move between tabs; Home / End moves to the first / last tab. Tab then enters the selected panel.</p>
+  </main>
+  <script>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      function selectTab(tab, moveFocus = false) {
+        tabs.forEach((item) => {
+          const selected = item === tab;
+          item.setAttribute('aria-selected', String(selected));
+          item.tabIndex = selected ? 0 : -1;
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+        });
+        if (moveFocus) tab.focus();
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('keydown', (event) => {
+          let next = index;
+          if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+          else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          selectTab(tabs[next], true);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

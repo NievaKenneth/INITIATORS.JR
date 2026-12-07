@@ -12,10 +12,22 @@ import type { AppUser } from "@/lib/supabase/profile";
 
 export const reportDefinitions = [
   {
+    slug: "top-customers",
+    title: "Top Customers",
+    description: "Customers ranked by sales within a date range.",
+    rightCode: "reports.topCustomers",
+  },
+  {
     slug: "product-master-list",
     title: "Product Master List",
     description: "Active products and their current prices.",
     rightCode: "reports.productMasterList",
+  },
+  {
+    slug: "top-products",
+    title: "Top Products",
+    description: "Products ranked by sales amount and quantity.",
+    rightCode: "reports.topProducts",
   },
   {
     slug: "active-employees",
@@ -34,6 +46,12 @@ export const reportDefinitions = [
     title: "Employee Job History",
     description: "Active job history for a selected employee.",
     rightCode: "reports.employeeJobHistory",
+  },
+  {
+    slug: "top-sales",
+    title: "Top Sales",
+    description: "Sales transactions ranked by total amount.",
+    rightCode: "reports.topSales",
   },
 ] as const;
 

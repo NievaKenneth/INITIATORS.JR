@@ -27,6 +27,9 @@ export function getWorkspaceModuleHref(moduleCode: string) {
   if (moduleCode === "hr" || moduleCode === "humanResources") {
     return "/hr";
   }
+  if (moduleCode === "sales") {
+    return "/sales";
+  }
 
   return `/modules/${encodeURIComponent(moduleCode)}`;
 }

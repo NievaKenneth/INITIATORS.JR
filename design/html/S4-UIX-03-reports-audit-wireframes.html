@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity report and audit-log wireframes for HOPE Inc. ERP.">
+  <title>HOPE Inc. ERP - Reports and Audit Wireframes</title>
+  <style>
+    :root{--paper:#f2f2f2;--surface:#fff;--ink:#292929;--muted:#666;--line:#bdbdbd;--soft-line:#dedede;--fill:#e8e8e8;--dark-fill:#d3d3d3;--sidebar:#dedede;--focus:#333;font-family:Arial,Helvetica,sans-serif}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}body{min-width:320px;min-height:100vh;margin:0;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.5}
+    button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(1.45rem,3vw,1.9rem);line-height:1.2}h2{font-size:1.2rem}h3{font-size:1rem}
+    button{color:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr)}
+    .sidebar{padding:24px 16px;background:var(--sidebar);border-right:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;border-bottom:1px solid var(--line)}.brand-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid #888;background:#f7f7f7;font-weight:700}.brand-name{font-size:12px;font-weight:700;letter-spacing:.12em}.brand-caption{display:block;color:var(--muted);font-size:11px}
+    .side-label{margin:22px 8px 8px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.side-nav{display:grid;gap:4px}.side-link{min-height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;border:1px solid transparent;color:#444;text-decoration:none}.side-link.current{border-color:#999;background:#f7f7f7;color:#111;font-weight:700}
+    .main{min-width:0}.topbar{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--surface)}.breadcrumbs{color:#444;font-size:13px}.breadcrumbs span{margin:0 6px;color:#777}.profile{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:12px}
+    .role-badge,.tag,.status-pill{padding:3px 8px;border:1px solid #999;background:var(--fill);font-size:11px;font-weight:700}.content{width:min(1200px,100%);margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}.eyebrow{margin-bottom:5px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.page-heading p:last-child{margin-top:6px;color:#555}
+    .note{margin-bottom:18px;padding:11px 14px;border:1px solid var(--line);background:#f9f9f9;color:#444;font-size:12px}.screen-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;padding:4px 2px 10px;border-bottom:1px solid var(--line)}
+    .screen-tab,.button{min-height:38px;padding:7px 12px;border:1px solid #999;border-radius:2px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}.screen-tab{min-height:40px}.screen-tab[aria-selected=true]{border-color:#333;background:var(--dark-fill);color:#111}.button.primary{background:#d8d8d8;border-color:#555}.button.small{min-height:30px;padding:4px 9px;font-size:12px}
+    .screen{min-width:0}.screen[hidden],[hidden]{display:none!important}.screen-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}.screen-heading p{margin-top:4px;color:#555}.who{margin-bottom:14px;color:#555;font-size:12px}.who strong{color:#222}
+    .toolbar,.table-card,.detail-card,.report-paper,.empty-note{min-width:0;border:1px solid var(--line);background:var(--surface)}.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:14px;padding:14px}.field{display:grid;min-width:145px;gap:5px;color:#333;font-size:12px;font-weight:700}.input,.select{min-height:40px;min-width:0;padding:8px 10px;border:1px solid #999;border-radius:2px;background:white;color:var(--ink)}
+    .table-card{overflow:hidden}.table-scroll{min-width:0;overflow-x:auto}table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}th{padding:9px 8px;border-bottom:1px solid #999;background:var(--fill);font-size:10px;letter-spacing:.035em;text-transform:uppercase;overflow-wrap:anywhere}td{padding:9px 8px;border-bottom:1px solid var(--soft-line);vertical-align:top;overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}
+    .status-pill{display:inline-block;min-width:54px;text-align:center;font-size:10px}.actions{display:flex;flex-wrap:wrap;gap:6px}.empty-note{padding:20px;color:#555;text-align:center}.detail-card{padding:16px}.callouts{display:grid;gap:8px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);background:#fafafa}.callout{font-size:12px;color:#444}.callout strong{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border:1px solid #777;border-radius:50%;background:#fff;font-size:10px}
+    .source-map{margin-top:14px;padding:10px 12px;border-left:3px solid #777;background:#f7f7f7;color:#555;font-size:12px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.report-card{min-height:120px;padding:15px;border:1px solid var(--line);background:#fff;color:inherit;text-decoration:none}.report-card strong{display:block;margin-bottom:6px}.report-card span{color:#555;font-size:12px}.rights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.rights-card{padding:14px;border:1px solid var(--line);background:#fff}.rights-card h3{margin-bottom:8px}.rights-card ul{margin:0;padding-left:18px;font-size:12px}
+    .paper-actions{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px}.report-paper{min-height:760px;padding:34px 38px;box-shadow:0 4px 16px rgb(0 0 0 / 8%)}.paper-header{display:flex;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:2px solid #777}.paper-header h2{margin-bottom:6px}.paper-meta{font-size:12px;color:#555}.paper-filters{margin:16px 0;padding:10px;border:1px solid var(--line);font-size:12px}.paper-table{margin-top:18px}.paper-footer{display:flex;justify-content:space-between;margin-top:30px;padding-top:10px;border-top:1px solid #999;font-size:11px}
+    .changed{background:#eee}.side-by-side{display:grid;grid-template-columns:1fr 1fr;gap:10px}.json-box{padding:12px;border:1px solid var(--line);background:#fafafa;font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.json-box h3{font:700 12px Arial,sans-serif;margin-bottom:8px}.error-box{padding:9px 11px;border:1px dashed #777;background:#f4f4f4;font-size:12px}.footer-note{margin-top:16px;color:#666;font-size:11px}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding-bottom:10px}.side-label,.side-nav{display:none}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.topbar{align-items:flex-start;flex-direction:column}.profile{justify-content:flex-start}.content{padding:20px 14px 36px}.page-heading,.screen-heading{align-items:flex-start;flex-direction:column}.screen-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.screen-tab{min-width:0;padding:7px 6px;font-size:12px}.cards,.rights-grid,.side-by-side{grid-template-columns:1fr}.toolbar{align-items:stretch;flex-direction:column}.field{min-width:0}.report-paper{padding:20px}.paper-header{flex-direction:column}th,td{padding:7px 5px;font-size:10px}}
+    @media print{body{background:#fff;min-width:0}.sidebar,.topbar,.page-heading,.note,.screen-tabs,.paper-actions,.screen:not(#screen-print){display:none!important}.shell{display:block}.content{width:100%;margin:0;padding:0}.screen#screen-print{display:block!important}.report-paper{min-height:0;border:0;box-shadow:none;padding:0}.paper-header,.paper-filters,.paper-footer{break-inside:avoid}table{font-size:10pt}th,td{padding:6px;border:1px solid #999}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">H</span><span><span class="brand-name">HOPE INC.</span><span class="brand-caption">Enterprise workspace</span></span></div>
+      <p class="side-label">Modules</p><nav class="side-nav" aria-label="Workspace modules"><a class="side-link" href="#overview">Overview</a><a class="side-link" href="#hr">Human Resources</a><a class="side-link current" href="#reports" aria-current="page">Reports</a></nav>
+      <p class="side-label">Administration</p><nav class="side-nav" aria-label="Administration"><a class="side-link" href="#audit-superadmin">Audit Log</a></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar"><p class="breadcrumbs">HOPE Inc. <span>/</span> Reports and Audit</p><div class="profile"><span>Jordan Lee</span><span class="role-badge">Admin / Superadmin</span><span class="tag">Wireframe</span></div></header>
+      <main class="content" id="overview">
+        <header class="page-heading"><div><p class="eyebrow">Reports / S4-UIX-03</p><h1>Reports and audit wireframes</h1><p>Seven read-only reports, print layout, access states, and Superadmin audit viewer.</p></div><span class="tag">S4-UIX-03</span></header>
+        <aside class="note" role="note"><strong>Wireframe note:</strong> Monochrome static layouts. Reports are read-only. Report cards are permission-filtered; each report must also enforce access on the server.</aside>
+        <div class="screen-tabs" role="tablist" aria-label="Report and audit wireframes">
+          <button class="screen-tab" id="tab-home" role="tab" aria-selected="true" aria-controls="screen-home" tabindex="0">Reports home</button>
+          <button class="screen-tab" id="tab-top-customers" role="tab" aria-selected="false" aria-controls="screen-top-customers" tabindex="-1">Top Customers</button>
+          <button class="screen-tab" id="tab-top-products" role="tab" aria-selected="false" aria-controls="screen-top-products" tabindex="-1">Top Products</button>
+          <button class="screen-tab" id="tab-top-sales" role="tab" aria-selected="false" aria-controls="screen-top-sales" tabindex="-1">Top Sales</button>
+          <button class="screen-tab" id="tab-product-master" role="tab" aria-selected="false" aria-controls="screen-product-master" tabindex="-1">Product Master</button>
+          <button class="screen-tab" id="tab-active-employees" role="tab" aria-selected="false" aria-controls="screen-active-employees" tabindex="-1">Active Employees</button>
+          <button class="screen-tab" id="tab-all-employees" role="tab" aria-selected="false" aria-controls="screen-all-employees" tabindex="-1">All Employees</button>
+          <button class="screen-tab" id="tab-job-history" role="tab" aria-selected="false" aria-controls="screen-job-history" tabindex="-1">Job History</button>
+          <button class="screen-tab" id="tab-print" role="tab" aria-selected="false" aria-controls="screen-print" tabindex="-1">Print / PDF</button>
+          <button class="screen-tab" id="tab-report-states" role="tab" aria-selected="false" aria-controls="screen-report-states" tabindex="-1">Report states</button>
+          <button class="screen-tab" id="tab-audit-superadmin" role="tab" aria-selected="false" aria-controls="screen-audit-superadmin" tabindex="-1">Audit viewer</button>
+          <button class="screen-tab" id="tab-audit-denied" role="tab" aria-selected="false" aria-controls="screen-audit-denied" tabindex="-1">Audit access denied</button>
+        </div>
+
+        <section class="screen" id="screen-home" role="tabpanel" aria-labelledby="tab-home" tabindex="0">
+          <header class="screen-heading"><div><h2>Reports</h2><p>Choose an authorized report to run.</p></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin see all seven reports. A User sees only cards for individually granted report rights.</p>
+          <div class="cards">
+            <a class="report-card" href="#top-customers"><strong>Top Customers</strong><span>Customers ranked by sales within a date range.</span></a>
+            <a class="report-card" href="#product-master"><strong>Product Master List</strong><span>Active products and current prices.</span></a>
+            <a class="report-card" href="#top-products"><strong>Top Products</strong><span>Products ranked by amount and quantity sold.</span></a>
+            <a class="report-card" href="#active-employees"><strong>Active Employees</strong><span>Employees with no separation date.</span></a>
+            <a class="report-card" href="#all-employees"><strong>All Employees</strong><span>Active employee records, including separated people.</span></a>
+            <a class="report-card" href="#job-history"><strong>Employee Job History</strong><span>Active job history for a selected employee.</span></a>
+            <a class="report-card" href="#top-sales"><strong>Top Sales</strong><span>Transactions ranked by computed sales total.</span></a>
+          </div>
+          <div class="empty-note" style="margin-top:14px">You do not have access to any reports.</div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Cards are shown only when the User has that report's right.</p><p class="callout"><strong>2</strong>Admin and Superadmin see all seven cards.</p><p class="callout"><strong>3</strong>Empty state is shown when a User has no report rights; access lookup failure has its own error state.</p></div>
+          <p class="source-map"><strong>Fields:</strong> report definitions map each card to a report right; each report reads its source view/function below.</p>
+        </section>
+
+        <section class="screen" id="screen-top-customers" role="tabpanel" aria-labelledby="tab-top-customers" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Top Customers</h2><p>Ranked by total sales within the inclusive date window.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>reports.topCustomers</code>.</p>
+          <form class="toolbar"><label class="field">From date<input class="input" type="date"></label><label class="field">To date<input class="input" type="date"></label><label class="field">Top N<input class="input" type="number" min="1" max="100" step="1" value="10"></label><button class="button primary">Run report</button></form>
+          <div class="table-card"><table><thead><tr><th>Rank</th><th>Cust No</th><th>Customer Name</th><th>Total Sales</th></tr></thead><tbody><tr><td>1</td><td>C0001</td><td>Globus Medical</td><td>58,750.00</td></tr><tr><td>2</td><td>C0002</td><td>RF Industries</td><td>42,100.00</td></tr></tbody></table></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>From / To are inclusive; Top N is a whole number 1–100.</p><p class="callout"><strong>2</strong>Rank is display order from sales amount descending.</p><p class="callout"><strong>3</strong>Print/PDF controls are excluded from the paper output.</p></div>
+          <p class="source-map"><strong>Fields:</strong> CUSTOMER (custno, custname), SALES totals from SALESDETAIL and PRICEHIST; <code>fn_report_top_customers</code> returns custno, custname, transaction_count, total_sales.</p>
+        </section>
+
+        <section class="screen" id="screen-top-products" role="tabpanel" aria-labelledby="tab-top-products" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Top Products</h2><p>Ranked by sales amount and includes total quantity.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>reports.topProducts</code>.</p>
+          <form class="toolbar"><label class="field">From date<input class="input" type="date"></label><label class="field">To date<input class="input" type="date"></label><label class="field">Top N<input class="input" type="number" min="1" max="100" step="1" value="10"></label><button class="button primary">Run report</button></form>
+          <div class="table-card"><table><thead><tr><th>Rank</th><th>Prod Code</th><th>Description</th><th>Qty Sold</th><th>Sales Amount</th></tr></thead><tbody><tr><td>1</td><td>NB0001</td><td>Dell Latitude</td><td>18.00</td><td>862,000.00</td></tr><tr><td>2</td><td>AD0001</td><td>Toshiba Canvio 1 TB</td><td>12.00</td><td>6,960.00</td></tr></tbody></table></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Quantity is the summed line quantity in range; Amount is the summed effective-price line amount.</p><p class="callout"><strong>2</strong>Products are ranked by Sales Amount descending.</p><p class="callout"><strong>3</strong>Print and Save as PDF share the report's selected filters and run timestamp.</p></div>
+          <p class="source-map"><strong>Fields:</strong> PRODUCT_ACTIVE (prodcode, description); SALES (salesdate); SALESDETAIL (quantity); PRICEHIST (unitprice, effdate); <code>fn_report_top_products</code> also returns transaction_count, total_quantity, total_sales.</p>
+        </section>
+
+        <section class="screen" id="screen-top-sales" role="tabpanel" aria-labelledby="tab-top-sales" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Top Sales</h2><p>Transactions ranked by computed sale total.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>reports.topSales</code>.</p>
+          <form class="toolbar"><label class="field">From date<input class="input" type="date"></label><label class="field">To date<input class="input" type="date"></label><label class="field">Top N<input class="input" type="number" min="1" max="100" step="1" value="10"></label><button class="button primary">Run report</button></form>
+          <div class="table-card"><table><thead><tr><th>Rank</th><th>Trans No</th><th>Date</th><th>Customer</th><th>Employee</th><th>Total</th></tr></thead><tbody><tr><td>1</td><td>TR000012</td><td>2026-12-08</td><td>Globus Medical</td><td>John Smith</td><td>48,000.00</td></tr></tbody></table></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Total is calculated, not stored; date filtering uses SALES.salesdate.</p><p class="callout"><strong>2</strong>Employee is the salesperson linked from the sale header.</p><p class="callout"><strong>3</strong>Admin/Superadmin bypass report-right assignment; User needs its specific right.</p></div>
+          <p class="source-map"><strong>Fields:</strong> SALES (transno, salesdate, custno, empno); CUSTOMER (custname); EMPLOYEE (firstname, lastname); SALESDETAIL and PRICEHIST for total; <code>fn_report_top_sales</code> returns sales_total.</p>
+        </section>
+
+        <section class="screen" id="screen-product-master" role="tabpanel" aria-labelledby="tab-product-master" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Product Master List</h2><p>Active products with current price; no filters.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>reports.productMasterList</code>.</p>
+          <div class="table-card"><table><thead><tr><th>Prod Code</th><th>Description</th><th>Unit</th><th>Current Price</th></tr></thead><tbody><tr><td>NB0001</td><td>Dell Latitude</td><td>pc</td><td>47,884.00</td></tr><tr><td>AD0001</td><td>Toshiba Canvio 1 TB</td><td>ea</td><td>58.00</td></tr></tbody></table></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Only active products appear.</p><p class="callout"><strong>2</strong>Current Price is the latest active price-history row effective today; show em dash if none.</p><p class="callout"><strong>3</strong>No search or filter controls are shown.</p></div>
+          <p class="source-map"><strong>Fields:</strong> PRODUCT_ACTIVE (prodcode, description, unit); PRICEHIST_ACTIVE (unitprice, effdate). Source view: <code>v_report_product_master_list</code>.</p>
+        </section>
+
+        <section class="screen" id="screen-active-employees" role="tabpanel" aria-labelledby="tab-active-employees" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Active Employees</h2><p>Employees without a separation date; no filters.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>reports.activeEmployees</code>.</p>
+          <div class="table-card"><table><thead><tr><th>Employee No.</th><th>Name</th><th>Birth Date</th><th>Gender</th><th>Hire Date</th></tr></thead><tbody><tr><td>00001</td><td>John Smith</td><td>1985-02-20</td><td>Male</td><td>2010-05-11</td></tr></tbody></table></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Active means no separation date and an active employee record.</p><p class="callout"><strong>2</strong>No filter panel; report is read-only.</p><p class="callout"><strong>3</strong>Personal data is restricted through per-report rights.</p></div>
+          <p class="source-map"><strong>Fields:</strong> EMPLOYEE_ACTIVE (empno, firstname, lastname, birthdate, gender, hiredate); filter sepdate IS NULL. Source view: <code>v_report_active_employees</code>.</p>
+        </section>
+
+        <section class="screen" id="screen-all-employees" role="tabpanel" aria-labelledby="tab-all-employees" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>All Employees</h2><p>Active employee records, including separated employees; no filters.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>reports.allEmployees</code>.</p>
+          <div class="table-card"><table><thead><tr><th>Employee No.</th><th>Name</th><th>Birth Date</th><th>Gender</th><th>Hire Date</th><th>Status</th><th>Sep Date</th></tr></thead><tbody><tr><td>00001</td><td>John Smith</td><td>1985-02-20</td><td>Male</td><td>2010-05-11</td><td><span class="status-pill">Active</span></td><td>—</td></tr><tr><td>00015</td><td>Maggie Zulueta</td><td>1980-10-10</td><td>Female</td><td>2010-12-03</td><td><span class="status-pill">Separated</span></td><td>2011-03-30</td></tr></tbody></table></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Includes separated employees but excludes soft-deleted employee records.</p><p class="callout"><strong>2</strong>Status is derived from sepdate; do not confuse it with record soft-delete status.</p><p class="callout"><strong>3</strong>Employee data is personal information; show only to the report right holder.</p></div>
+          <p class="source-map"><strong>Fields:</strong> EMPLOYEE_ACTIVE (empno, firstname, lastname, birthdate, gender, hiredate, sepdate); status badge derived from sepdate.</p>
+        </section>
+
+        <section class="screen" id="screen-job-history" role="tabpanel" aria-labelledby="tab-job-history" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Employee Job History</h2><p>Select an employee to view active history rows.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>reports.employeeJobHistory</code>. Salary is additionally conditional on HR Job History View access.</p>
+          <form class="toolbar"><label class="field" style="min-width:260px">Employee<select class="select"><option>Select an employee</option><option>00001 — John Smith</option></select></label><button class="button primary">View history</button></form>
+          <p class="who">Employee: John Smith (00001)</p>
+          <div class="table-card"><table><thead><tr><th>Eff Date</th><th>Job</th><th>Department</th><th>Salary</th></tr></thead><tbody><tr><td>2010-12-01</td><td>PR2 — Programmer 2</td><td>IT — Information Tech</td><td>50,000.00</td></tr><tr><td>2010-05-11</td><td>PR1 — Programmer 1</td><td>IT — Information Tech</td><td>48,000.00</td></tr></tbody></table></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Employee selection contains active, non-separated employees.</p><p class="callout"><strong>2</strong>History is ordered by effective date descending, then job code.</p><p class="callout"><strong>3</strong>Salary appears only when the separate <code>humanResources.jobHistory.view</code> check allows it.</p></div>
+          <p class="source-map"><strong>Fields:</strong> EMPLOYEE_ACTIVE (empno, firstname, lastname, sepdate); JOBHISTORY_ACTIVE (empno, jobcode, deptcode, effdate, salary); JOB (jobdesc); DEPARTMENT (deptname).</p>
+        </section>
+
+        <section class="screen" id="screen-print" role="tabpanel" aria-labelledby="tab-print" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Print / Save as PDF preview</h2><p>Paper-only layout; app chrome and controls are omitted from print.</p></div></header>
+          <p class="who"><strong>Role:</strong> Any role authorized to open the selected report. Screen toolbar provides Print and Save as PDF.</p>
+          <div class="paper-actions print-hide"><button class="button">Print</button><button class="button primary">Save as PDF</button></div>
+          <article class="report-paper">
+            <header class="paper-header"><div><h2>Top Sales</h2><p>HOPE Inc. ERP · Sales Report</p></div><div class="paper-meta"><div>Date generated: December 8, 2026</div><div>Generated by: Jordan Lee</div></div></header>
+            <div class="paper-filters"><strong>Filters used:</strong> From 2026-01-01 · To 2026-12-08 · Top N 10</div>
+            <table class="paper-table"><thead><tr><th>Rank</th><th>Trans No</th><th>Date</th><th>Customer</th><th>Employee</th><th>Total</th></tr></thead><tbody><tr><td>1</td><td>TR000012</td><td>2026-12-08</td><td>Globus Medical</td><td>John Smith</td><td>48,000.00</td></tr><tr><td>2</td><td>TR000011</td><td>2026-12-01</td><td>RF Industries</td><td>Maria Santos</td><td>8,750.00</td></tr></tbody></table>
+            <footer class="paper-footer"><span>Confidential · Authorized report copy</span><span>Page 1 of 1</span></footer>
+          </article>
+          <div class="callouts"><p class="callout"><strong>1</strong>Report title, generated date, and generated-by identity appear on paper.</p><p class="callout"><strong>2</strong>Show the filters used for parameterized reports; no filters line for unfiltered reports.</p><p class="callout"><strong>3</strong>Sidebar and Print/PDF buttons are excluded from printed or exported output.</p><p class="callout"><strong>4</strong>Page count is generated by the print/PDF mechanism.</p></div>
+          <p class="source-map"><strong>Fields:</strong> report result set; selected query parameters; authenticated user display name; run date. This is a print presentation, not a separate data source.</p>
+        </section>
+
+        <section class="screen" id="screen-report-states" role="tabpanel" aria-labelledby="tab-report-states" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Report states</h2><p>Loading, empty, validation, and unauthorized access.</p></div></header>
+          <div class="cards">
+            <article class="detail-card"><h3>No rows for date range</h3><div class="empty-note" style="margin-top:12px">No sales for this period.</div></article>
+            <article class="detail-card"><h3>Invalid date range</h3><div class="error-box" role="alert" style="margin-top:12px">From date must be on or before To date.</div></article>
+            <article class="detail-card"><h3>Top N out of range</h3><div class="error-box" role="alert" style="margin-top:12px">Top N must be a whole number from 1 to 100.</div></article>
+            <article class="detail-card"><h3>Loading</h3><div class="empty-note" role="status" style="margin-top:12px">Loading report...</div></article>
+            <article class="detail-card"><h3>Missing report right</h3><div class="error-box" role="status" style="margin-top:12px">You do not have access to this report.</div></article>
+            <article class="detail-card"><h3>Cannot verify report right</h3><div class="error-box" role="alert" style="margin-top:12px">Unable to verify report access. Please try again.</div></article>
+            <article class="detail-card"><h3>No active employees</h3><div class="empty-note" style="margin-top:12px">No active employees found.</div></article>
+            <article class="detail-card"><h3>No active products</h3><div class="empty-note" style="margin-top:12px">No active products found.</div></article>
+          </div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Keep invalid filter input visible and show exact validation messages.</p><p class="callout"><strong>2</strong>Unauthorized direct report access displays the no-right message and no report data.</p><p class="callout"><strong>3</strong>Report access is enforced again on the server, not just by hiding the card.</p></div>
+          <p class="source-map"><strong>Fields:</strong> Top reports validate from/to/topN; report empty states depend on result rows from the report views/functions.</p>
+        </section>
+
+        <section class="screen" id="screen-audit-superadmin" role="tabpanel" aria-labelledby="tab-audit-superadmin" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Audit Log</h2><p>Append-only change history; timestamps shown in Asia/Manila.</p></div></header>
+          <p class="who"><strong>Role:</strong> Superadmin only. Admin and User do not see the Audit Log menu item.</p>
+          <form class="toolbar" aria-label="Audit log filters">
+            <label class="field">Table<select class="select"><option>All tables</option><option>employee</option><option>sales</option><option>payment</option></select></label>
+            <label class="field">Action<select class="select"><option>All actions</option><option>ADD</option><option>EDIT</option><option>DELETE</option><option>RESTORE</option></select></label>
+            <label class="field">User (action_by)<input class="input" type="search" maxlength="50"></label>
+            <label class="field">Record key<input class="input" type="search" maxlength="60"></label>
+            <label class="field">From<input class="input" type="date"></label><label class="field">To<input class="input" type="date"></label>
+            <button class="button primary">Apply filters</button>
+          </form>
+          <div class="table-card"><table><thead><tr><th>When</th><th>User</th><th>Table</th><th>Action</th><th>Record key</th><th>Changes</th></tr></thead><tbody><tr><td>Dec 8, 2026, 10:15 AM</td><td>jlee</td><td>employee</td><td><span class="status-pill">EDIT</span></td><td>00001</td><td><button class="button small">Details</button></td></tr><tr><td>Dec 8, 2026, 9:40 AM</td><td>m.santos</td><td>sales</td><td><span class="status-pill">ADD</span></td><td>TR000012</td><td><button class="button small">Details</button></td></tr></tbody></table></div>
+          <nav class="toolbar" aria-label="Audit pagination"><span>Page 1 of 3</span><button class="button">Previous</button><button class="button">Next</button><span>25 rows per page</span></nav>
+          <section class="detail-card"><h3>Change details · employee · 00001</h3><div class="side-by-side" style="margin-top:12px"><div class="json-box"><h3>Old values</h3>{"lastname":"Smith","hiredate":"2010-05-11","gender":"M"}</div><div class="json-box"><h3>New values</h3>{"lastname":"Smith","hiredate":"2010-05-11","gender":"M","sepdate":"2026-12-08"}</div></div><p class="callout changed" style="margin-top:8px">Changed field: sepdate</p></section>
+          <div class="callouts"><p class="callout"><strong>1</strong>Filters: Table, Action, User/action_by, date range, and partial Record key.</p><p class="callout"><strong>2</strong>Newest action_at first; pagination shows 25 entries per page in the current app.</p><p class="callout"><strong>3</strong>Details show old/new JSON side-by-side; highlight changed fields. Large values need bounded/scrollable display.</p><p class="callout"><strong>4</strong>Audit history is append-only; viewer is read-only and Superadmin-only.</p></div>
+          <p class="source-map"><strong>Fields:</strong> AUDIT_LOG (audit_id, table_name, action, record_key, old_values, new_values, action_by, action_at). RPC <code>fn_audit_log_page</code>; actions ADD/EDIT/DELETE/RESTORE.</p>
+        </section>
+
+        <section class="screen" id="screen-audit-denied" role="tabpanel" aria-labelledby="tab-audit-denied" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Audit Log — Access denied</h2><p>Protected route opened by a non-Superadmin.</p></div></header>
+          <div class="who"><strong>Role:</strong> Admin and User do not see the menu item; direct URL access is denied and redirected by current app behavior.</div>
+          <div class="detail-card"><h3>Access denied</h3><p style="margin-top:8px">You are not authorized to view the Audit Log. Only a Superadmin can access this page.</p><p style="margin-top:8px"><a href="#overview">Return to dashboard</a></p></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>The sidebar menu link is rendered only for Superadmin.</p><p class="callout"><strong>2</strong>The route performs a server-side role check; Admin redirects to /dashboard and User redirects to /user-dashboard.</p><p class="callout"><strong>3</strong>This explanatory screen illustrates denial; it does not change the actual redirect behavior.</p></div>
+          <p class="source-map"><strong>Fields:</strong> Authenticated app_user.role_code only; do not query or expose AUDIT_LOG data to denied roles.</p>
+        </section>
+        <p class="footer-note">Static wireframes only. No application behavior is implemented here.</p>
+      </main>
+    </div>
+  </div>
+  <script>
+    const tabs=Array.from(document.querySelectorAll(".screen-tab"));
+    const screens=Array.from(document.querySelectorAll(".screen"));
+    tabs.forEach((tab,index)=>{
+      tab.addEventListener("click",()=>{tabs.forEach(item=>item.setAttribute("aria-selected","false"));tabs.forEach(item=>item.setAttribute("tabindex","-1"));screens.forEach(screen=>screen.hidden=true);tab.setAttribute("aria-selected","true");tab.setAttribute("tabindex","0");document.getElementById(tab.getAttribute("aria-controls")).hidden=false});
+      tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();let next=index;if(event.key==="ArrowRight")next=(index+1)%tabs.length;if(event.key==="ArrowLeft")next=(index-1+tabs.length)%tabs.length;if(event.key==="Home")next=0;if(event.key==="End")next=tabs.length-1;tabs[next].focus();tabs[next].click()});
+    });
+  </script>
+</body>
+</html>

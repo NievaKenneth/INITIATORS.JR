@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity payment and balance wireframes for HOPE Inc. ERP.">
+  <title>HOPE Inc. ERP - Payment and Balance Wireframes</title>
+  <style>
+    :root{--paper:#f2f2f2;--surface:#fff;--ink:#292929;--muted:#666;--line:#bdbdbd;--soft-line:#dedede;--fill:#e8e8e8;--dark-fill:#d3d3d3;--sidebar:#dedede;--focus:#333;font-family:Arial,Helvetica,sans-serif}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}body{min-width:320px;min-height:100vh;margin:0;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.5}
+    button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    h1,h2,h3,p,dl,dd{margin:0}h1{font-size:clamp(1.45rem,3vw,1.9rem);line-height:1.2}h2{font-size:1.2rem}h3{font-size:1rem}
+    button{color:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr)}
+    .sidebar{padding:24px 16px;background:var(--sidebar);border-right:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;border-bottom:1px solid var(--line)}.brand-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid #888;background:#f7f7f7;font-weight:700}.brand-name{font-size:12px;font-weight:700;letter-spacing:.12em}.brand-caption{display:block;color:var(--muted);font-size:11px}
+    .side-label{margin:22px 8px 8px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.side-nav{display:grid;gap:4px}.side-link{min-height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;border:1px solid transparent;color:#444;text-decoration:none}.side-link.current{border-color:#999;background:#f7f7f7;color:#111;font-weight:700}
+    .main{min-width:0}.topbar{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--surface)}.breadcrumbs{color:#444;font-size:13px}.breadcrumbs span{margin:0 6px;color:#777}.profile{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:12px}
+    .role-badge,.tag,.status-pill{padding:3px 8px;border:1px solid #999;background:var(--fill);font-size:11px;font-weight:700}.content{width:min(1200px,100%);margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px}.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}.eyebrow{margin-bottom:5px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.page-heading p:last-child{margin-top:6px;color:#555}
+    .note{margin-bottom:18px;padding:11px 14px;border:1px solid var(--line);background:#f9f9f9;color:#444;font-size:12px}.screen-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;padding:4px 2px 10px;border-bottom:1px solid var(--line)}
+    .screen-tab,.status-tab,.button,.mode-tab{min-height:38px;padding:7px 12px;border:1px solid #999;border-radius:2px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}.screen-tab{min-height:40px}.screen-tab[aria-selected=true],.status-tab[aria-pressed=true],.mode-tab[aria-pressed=true]{border-color:#333;background:var(--dark-fill);color:#111}.screen-tab:disabled,.button:disabled{color:#777;background:#eee;cursor:not-allowed}
+    .screen{min-width:0}.screen[hidden],[hidden]{display:none!important}.screen-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}.screen-heading p{margin-top:4px;color:#555}.who{margin-bottom:14px;color:#555;font-size:12px}.who strong{color:#222}
+    .toolbar,.table-card,.dialog-card,.empty-note,.detail-card{min-width:0;border:1px solid var(--line);background:var(--surface)}.toolbar{display:grid;grid-template-columns:minmax(180px,1fr) repeat(2,minmax(130px,.7fr)) auto;align-items:end;gap:12px;margin-bottom:14px;padding:14px}.field{display:grid;min-width:0;gap:5px;color:#333;font-size:12px;font-weight:700}.input,.select{min-height:40px;min-width:0;width:100%;padding:8px 10px;border:1px solid #999;border-radius:2px;background:white;color:var(--ink)}.input[readonly],.readonly{background:#eee;color:#555}
+    .button.primary{background:#d8d8d8;border-color:#555}.button.small{min-height:30px;padding:4px 9px;font-size:12px}.button.danger{border-style:dashed}.button.subtle{background:#f5f5f5}.status-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 12px}.status-row-label{margin-right:4px;color:#555;font-size:12px;font-weight:700}.status-tab{min-height:32px;padding:4px 10px;font-size:12px}
+    .table-card{overflow:hidden}.table-scroll{min-width:0;overflow-x:auto}table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}th{padding:9px 8px;border-bottom:1px solid #999;background:var(--fill);font-size:10px;letter-spacing:.035em;text-transform:uppercase;overflow-wrap:anywhere}td{padding:9px 8px;border-bottom:1px solid var(--soft-line);vertical-align:middle;overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}tbody tr[data-status=Inactive]{color:#666;background:#f0f0f0}
+    .actions{display:flex;flex-wrap:wrap;gap:5px}.status-pill{display:inline-block;min-width:54px;text-align:center;font-size:10px}.empty-note{padding:20px;color:#555;text-align:center}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-card{padding:18px}.dialog-stage{min-height:180px;display:grid;place-items:center;padding:18px;border:1px dashed #aaa;background:#e9e9e9}.dialog-card{width:min(560px,100%);padding:20px;box-shadow:0 8px 24px rgb(0 0 0 / 10%)}.dialog-card.compact{width:min(460px,100%)}
+    .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--soft-line)}.dialog-head p{margin-top:4px;color:#555;font-size:13px}.dialog-form{display:grid;gap:13px;padding-top:16px}.help,.error-sample{color:#555;font-size:11px;font-weight:400}.error-sample{padding:8px;border:1px dashed #777;background:#f4f4f4}.dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--soft-line)}.dialog-copy{margin-top:14px;color:#444;line-height:1.6}.sample-warning{margin-top:12px;padding:9px 10px;border:1px dashed #777;background:#f4f4f4;color:#444;font-size:12px}.footer-note{margin-top:16px;color:#666;font-size:11px}
+    .mini-grid,.rights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.detail-card{padding:16px}.definition-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.definition-grid dt{color:#666;font-size:11px;font-weight:700}.definition-grid dd{margin-top:2px;overflow-wrap:anywhere}.callouts{display:grid;gap:8px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);background:#fafafa}.callout{font-size:12px;color:#444}.callout strong{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border:1px solid #777;border-radius:50%;background:#fff;font-size:10px}.source-map{margin-top:14px;padding:10px 12px;border-left:3px solid #777;background:#f7f7f7;color:#555;font-size:12px}.rights-card{padding:14px;border:1px solid var(--line);background:#fff}.rights-card h3{margin-bottom:8px}.rights-card ul{margin:0;padding-left:18px;font-size:12px}
+    @media(max-width:900px){.toolbar,.definition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:1fr}.sidebar{position:static;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding-bottom:10px}.side-label,.side-nav{display:none}}
+    @media(max-width:600px){.topbar{align-items:flex-start;flex-direction:column}.profile{justify-content:flex-start}.content{padding:20px 14px 36px}.page-heading,.screen-heading{align-items:flex-start;flex-direction:column}.screen-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.screen-tab{min-width:0;padding:7px 6px;font-size:12px}.toolbar,.mini-grid,.rights-grid,.definition-grid{grid-template-columns:minmax(0,1fr)}.dialog-stage{min-height:0;padding:10px}.dialog-card{padding:15px}.dialog-actions .button{flex:1 1 auto}th,td{padding:7px 5px;font-size:10px}.actions .button{flex:1 1 auto;padding-inline:5px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">H</span><span><span class="brand-name">HOPE INC.</span><span class="brand-caption">Enterprise workspace</span></span></div>
+      <p class="side-label">Modules</p>
+      <nav class="side-nav" aria-label="Workspace modules"><a class="side-link" href="#overview">Overview</a><a class="side-link" href="#hr">Human Resources</a><a class="side-link" href="#customers">Customers</a><a class="side-link" href="#products">Products</a><a class="side-link current" href="#sales" aria-current="page">Sales</a></nav>
+    </aside>
+    <div class="main">
+      <header class="topbar"><p class="breadcrumbs">HOPE Inc. <span>/</span> Sales <span>/</span> Payments</p><div class="profile"><span>Jordan Lee</span><span class="role-badge">Admin / Superadmin</span><span class="tag">Wireframe</span></div></header>
+      <main class="content" id="overview">
+        <header class="page-heading"><div><p class="eyebrow">Sales / S4-UIX-02</p><h1>Payment and balance wireframes</h1><p>Low-fidelity screens for transaction payments and balance summaries.</p></div><span class="tag">S4-UIX-02</span></header>
+        <aside class="note" role="note"><strong>Wireframe note:</strong> Monochrome low-fi only. Balance equals sale Total minus active payment amounts; deleted payments are excluded.</aside>
+        <div class="screen-tabs" role="tablist" aria-label="Payment wireframe screens">
+          <button class="screen-tab" id="tab-payments" role="tab" aria-selected="true" aria-controls="screen-payments" tabindex="0">Payments panel</button>
+          <button class="screen-tab" id="tab-record-payment" role="tab" aria-selected="false" aria-controls="screen-record-payment" tabindex="-1">Record payment</button>
+          <button class="screen-tab" id="tab-edit-payment" role="tab" aria-selected="false" aria-controls="screen-edit-payment" tabindex="-1">Edit payment</button>
+          <button class="screen-tab" id="tab-transaction-balance" role="tab" aria-selected="false" aria-controls="screen-transaction-balance" tabindex="-1">Transaction balance</button>
+          <button class="screen-tab" id="tab-customer-balance" role="tab" aria-selected="false" aria-controls="screen-customer-balance" tabindex="-1">Customer balance</button>
+          <button class="screen-tab" id="tab-payment-rights" role="tab" aria-selected="false" aria-controls="screen-payment-rights" tabindex="-1">Rights variants</button>
+          <button class="screen-tab" id="tab-payment-states" role="tab" aria-selected="false" aria-controls="screen-payment-states" tabindex="-1">States</button>
+          <button class="screen-tab" id="tab-payment-delete" role="tab" aria-selected="false" aria-controls="screen-payment-delete" tabindex="-1">Delete payment</button>
+        </div>
+
+        <section class="screen" id="screen-payments" role="tabpanel" aria-labelledby="tab-payments" tabindex="0">
+          <header class="screen-heading"><div><h2>Payments for Sale TR000012</h2><p>Panel on the Sale Details page or a linked payment view.</p></div><button class="button primary" type="button">+ Record Payment</button></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or authorized User. Payment controls depend on the payment rights proposed below.</p>
+          <section class="detail-card"><dl class="definition-grid"><div><dt>Trans No</dt><dd>TR000012</dd></div><div><dt>Sales Date</dt><dd>2026-12-08</dd></div><div><dt>Customer</dt><dd>Globus Medical</dd></div></dl></section>
+          <section class="detail-card" style="margin-top:14px"><dl class="definition-grid"><div><dt>Total</dt><dd>48,000.00</dd></div><div><dt>Paid</dt><dd>20,000.00</dd></div><div><dt>Balance</dt><dd>28,000.00 · Partially Paid</dd></div></dl></section>
+          <div class="table-card" style="margin-top:14px"><div class="table-scroll"><table><thead><tr><th>OR No</th><th>Pay Date</th><th>Amount</th><th>Actions</th></tr></thead><tbody><tr><td>OR000008</td><td>2026-12-08</td><td>10,000.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr><tr><td>OR000007</td><td>2026-12-01</td><td>10,000.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr></tbody><tfoot><tr><td colspan="2"><strong>Total paid</strong></td><td colspan="2"><strong>20,000.00</strong></td></tr></tfoot></table></div></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>The panel shows the sale header before payment totals.</p><p class="callout"><strong>2</strong>Total comes from SALESDETAIL quantities × PRICEHIST prices effective on the Sales Date.</p><p class="callout"><strong>3</strong>Paid sums only active PAYMENT rows for this transNo.</p><p class="callout"><strong>4</strong>Edit/Delete actions are rights-dependent; hide unauthorized actions.</p></div>
+          <p class="source-map"><strong>Fields:</strong> SALES (transno, salesdate, custno); CUSTOMER (custname); SALESDETAIL (prodcode, quantity); PRICEHIST (unitprice, effdate); PAYMENT (orno, paydate, amount, transno, is_deleted, stamp).</p>
+        </section>
+
+        <section class="screen" id="screen-record-payment" role="tabpanel" aria-labelledby="tab-record-payment" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Record Payment</h2><p>Small payment entry dialog for an active sale.</p></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or a User with the payment Add right once DEV assigns it.</p>
+          <div class="dialog-stage"><section class="dialog-card compact" role="dialog" aria-modal="true" aria-labelledby="record-title"><div class="dialog-head"><div><h3 id="record-title">Record Payment</h3><p>TR000012 · Globus Medical</p></div><button class="button small subtle" type="button">Close</button></div>
+            <form class="dialog-form"><label class="field">OR No<input class="input readonly" value="Assigned when saved" readonly aria-readonly="true"></label><label class="field">Pay Date<input class="input" type="date" value="2026-12-08"></label><label class="field">Amount<input class="input" type="text" inputmode="decimal" value="5,000.00"><span class="help">Balance due: 28,000.00</span></label><label class="field">Trans No<input class="input readonly" value="TR000012" readonly aria-readonly="true"></label><div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save Payment</button></div></form>
+          </section></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>OR No and Trans No are read-only.</p><p class="callout"><strong>2</strong>OR No is auto-numbered as OR000001 onward when saved.</p><p class="callout"><strong>3</strong>“Balance due” is a hint from the current sale balance, not a new stored field.</p><p class="callout"><strong>4</strong>Save and Cancel remain visible while the payment is pending; busy controls are disabled.</p></div>
+          <p class="source-map"><strong>Fields:</strong> PAYMENT (orno, paydate, amount, transno); SALES (transno); v_sales_payment_balance (sales_total, total_paid, balance).</p>
+        </section>
+
+        <section class="screen" id="screen-edit-payment" role="tabpanel" aria-labelledby="tab-edit-payment" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Edit Payment</h2><p>Small dialog; receipt and sale remain locked.</p></div></header>
+          <p class="who"><strong>Role:</strong> Authorized Admin / Superadmin or a User with the proposed payment Edit right.</p>
+          <div class="dialog-stage"><section class="dialog-card compact" role="dialog" aria-modal="true" aria-labelledby="edit-title"><div class="dialog-head"><div><h3 id="edit-title">Edit Payment</h3><p>OR000008</p></div><button class="button small subtle" type="button">Close</button></div>
+            <form class="dialog-form"><label class="field">OR No<input class="input readonly" value="OR000008" readonly aria-readonly="true"></label><label class="field">Pay Date<input class="input" type="date" value="2026-12-08"></label><label class="field">Amount<input class="input" type="text" inputmode="decimal" value="10,000.00"><span class="help">Balance due after this edit: 28,000.00</span></label><label class="field">Trans No<input class="input readonly" value="TR000012" readonly aria-readonly="true"></label><div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save Payment</button></div></form>
+          </section></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>OR No and Trans No are locked.</p><p class="callout"><strong>2</strong>Only Pay Date and Amount are editable.</p><p class="callout"><strong>3</strong>Editing recalculates Paid and Balance from active payments.</p><p class="callout"><strong>4</strong>No separate edit implementation is present in the inspected app; rights and APIs must be finalized.</p></div>
+          <p class="source-map"><strong>Fields:</strong> PAYMENT (orno, paydate, amount, transno, stamp); SALES and balance views for recalculation.</p>
+        </section>
+
+        <section class="screen" id="screen-transaction-balance" role="tabpanel" aria-labelledby="tab-transaction-balance" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Balance by Transaction</h2><p>Separate balance view or Balance tab for Sales.</p></div></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin see status/stamps and inactive payments; User sees active rows only.</p>
+          <form class="toolbar" aria-label="Transaction balance filters"><label class="field">Search<input class="input" type="search" placeholder="Transaction no or customer"></label><label class="field">Status<select class="select"><option>All statuses</option><option>Unpaid</option><option>Partially Paid</option><option>Paid</option><option>Overpaid</option></select></label><span></span><button class="button primary" type="button">Apply filters</button></form>
+          <div class="status-row"><span class="status-row-label">Status:</span><button class="status-tab" aria-pressed="true" type="button">Active (12)</button><button class="status-tab" aria-pressed="false" type="button">Inactive (2)</button><button class="status-tab" aria-pressed="false" type="button">All (14)</button></div>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Trans No</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Stamp</th></tr></thead><tbody><tr><td><a href="#payments">TR000012</a></td><td>2026-12-08</td><td>Globus Medical</td><td>48,000.00</td><td>20,000.00</td><td>28,000.00</td><td><span class="status-pill">Partially Paid</span></td><td>ADD user · 2026-12-08</td></tr><tr><td><a href="#payments">TR000011</a></td><td>2026-12-01</td><td>RF Industries</td><td>8,750.00</td><td>8,750.00</td><td>0.00</td><td><span class="status-pill">Paid</span></td><td>ADD user · 2026-12-01</td></tr></tbody></table></div></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Transaction status badge: Unpaid = 0 paid; Partially Paid = paid below Total; Paid = paid equals Total; Overpaid = paid above Total.</p><p class="callout"><strong>2</strong>Click a Trans No to open its payment panel/details.</p><p class="callout"><strong>3</strong>Admin status tabs are for the sale/payment administrative state; Users see active rows only.</p><p class="callout"><strong>4</strong>Restore is shown only for deleted payments or sales under existing role rules.</p></div>
+          <p class="source-map"><strong>Fields:</strong> v_sales_payment_balance (transno, salesdate, custno, custname, sales_total, total_paid, balance, payment_status); SALES is_deleted/stamp; PAYMENT is_deleted/stamp.</p>
+        </section>
+
+        <section class="screen" id="screen-customer-balance" role="tabpanel" aria-labelledby="tab-customer-balance" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Balance by Customer</h2><p>Customer rollup with navigation to that customer's transactions.</p></div></header>
+          <p class="who"><strong>Role:</strong> All authorized Sales roles see customer totals allowed by module access. No inactive payment rows are shown to Users.</p>
+          <form class="toolbar" aria-label="Customer balance search"><label class="field">Search<input class="input" type="search" placeholder="Customer no or name"></label><span></span><span></span><button class="button primary" type="button">Search</button></form>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Customer</th><th>Total Sales</th><th>Total Paid</th><th>Balance</th></tr></thead><tbody><tr><td><a href="#customer-transactions">C0001 - Globus Medical</a></td><td>56,750.00</td><td>28,750.00</td><td>28,000.00</td></tr><tr><td><a href="#customer-transactions">C0002 - RF Industries</a></td><td>8,750.00</td><td>8,750.00</td><td>0.00</td></tr></tbody></table></div></div>
+          <section class="detail-card" style="margin-top:14px"><h3>Globus Medical - Transactions</h3><div class="table-scroll" style="margin-top:12px"><table><thead><tr><th>Trans No</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody><tr><td>TR000012</td><td>2026-12-08</td><td>48,000.00</td><td>20,000.00</td><td>28,000.00</td><td>Partially Paid</td></tr><tr><td>TR000004</td><td>2010-07-10</td><td>8,750.00</td><td>8,750.00</td><td>0.00</td><td>Paid</td></tr></tbody></table></div></section>
+          <div class="callouts"><p class="callout"><strong>1</strong>Customer Balance is the sum of active sale balances for that customer.</p><p class="callout"><strong>2</strong>Clicking a customer row reveals or filters its transactions.</p><p class="callout"><strong>3</strong>Total Sales and Total Paid are aggregates, not stored fields.</p><p class="callout"><strong>4</strong>A customer with no active sales may have zero totals or appear with “No balance records found.”</p></div>
+          <p class="source-map"><strong>Fields:</strong> CUSTOMER (custno, custname); v_customer_sales_payment_balance (custno, custname, total_sales, total_paid, balance); v_sales_payment_balance for transaction rows.</p>
+        </section>
+
+        <section class="screen" id="screen-payment-rights" role="tabpanel" aria-labelledby="tab-payment-rights" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Rights variants</h2><p>Unauthorized payment controls are hidden, not disabled.</p></div></header>
+          <div class="rights-grid">
+            <article class="rights-card"><h3>No payment actions</h3><ul><li>No Record Payment, Edit, or Delete controls.</li><li>Paid and Balance summaries may remain read-only.</li></ul></article>
+            <article class="rights-card"><h3>Add only</h3><ul><li><code>+ Record Payment</code> is shown.</li><li>No Edit or Delete payment actions.</li></ul></article>
+            <article class="rights-card"><h3>Edit only</h3><ul><li>Edit is shown on each active payment.</li><li>No Record Payment or Delete controls.</li></ul></article>
+            <article class="rights-card"><h3>Delete only</h3><ul><li>Delete is shown on active payments.</li><li>No Record Payment or Edit controls.</li></ul></article>
+            <article class="rights-card"><h3>Admin / Superadmin</h3><ul><li>Can view payment status tabs, Status, Stamp, inactive rows, and Restore.</li><li>Payment button rights must still be confirmed; role bypass should follow existing Sales patterns.</li></ul></article>
+            <article class="rights-card"><h3>User</h3><ul><li>Active payments only.</li><li>No status tabs, Status, Stamp, inactive rows, or Restore.</li></ul></article>
+          </div>
+          <div class="callouts"><p class="callout"><strong>1</strong>The current app uses <code>sales.saleDetail.view</code> plus <code>sales.sale.edit</code> for recording payments.</p><p class="callout"><strong>2</strong>No payment Add/Edit/Delete rights exist in the Rights dialog yet.</p><p class="callout"><strong>3</strong>Hidden controls do not replace server-side authorization.</p></div>
+        </section>
+
+        <section class="screen" id="screen-payment-states" role="tabpanel" aria-labelledby="tab-payment-states" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Payment and balance states</h2><p>No-payment, fully-paid, validation, and empty balance examples.</p></div></header>
+          <div class="mini-grid">
+            <article class="detail-card"><h3>No payments yet</h3><div class="empty-note" style="margin-top:12px">No payments recorded yet.</div><p class="footer-note">Paid = 0.00; Balance = Total.</p></article>
+            <article class="detail-card"><h3>Fully paid sale</h3><div class="sample-warning">This sale is fully paid. Recording another payment is not available.</div><p class="footer-note">Hide Record Payment and show Paid badge.</p></article>
+            <article class="detail-card"><h3>Missing amount</h3><label class="field" style="margin-top:12px">Amount<input class="input" value=""><span class="error-sample" role="alert">Enter an amount greater than zero with up to 2 decimals.</span></label></article>
+            <article class="detail-card"><h3>Amount 0 or negative</h3><label class="field" style="margin-top:12px">Amount<input class="input" value="0.00"><span class="error-sample" role="alert">Amount must be between 0.01 and 99999999.99.</span></label></article>
+            <article class="detail-card"><h3>Amount above balance due</h3><label class="field" style="margin-top:12px">Amount<input class="input" value="30,000.00"><span class="error-sample" role="alert">Amount cannot exceed the balance due.</span></label><p class="footer-note">Pending decision: whether overpayment is blocked or allowed.</p></article>
+            <article class="detail-card"><h3>Missing payment date</h3><label class="field" style="margin-top:12px">Pay Date<input class="input" type="date" value=""><span class="error-sample" role="alert">Enter a valid payment date.</span></label></article>
+            <article class="detail-card"><h3>Empty balance list</h3><div class="empty-note" style="margin-top:12px">No balance records found.</div></article>
+            <article class="detail-card"><h3>Overpaid status</h3><dl class="definition-grid"><div><dt>Paid</dt><dd>50,000.00</dd></div><div><dt>Total</dt><dd>48,000.00</dd></div><div><dt>Status</dt><dd>Overpaid · -2,000.00</dd></div></dl></article>
+          </div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Field errors use <code>aria-describedby</code> and <code>aria-invalid="true"</code>.</p><p class="callout"><strong>2</strong>On fully paid, hide or disable Record Payment and show why.</p><p class="callout"><strong>3</strong>Soft-deleted payments are excluded from Paid and Balance.</p><p class="callout"><strong>4</strong>Empty balance text is separate from an empty payment panel.</p></div>
+        </section>
+
+        <section class="screen" id="screen-payment-delete" role="tabpanel" aria-labelledby="tab-payment-delete" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Confirm Delete Payment</h2><p>Soft-delete confirmation and recalculated balance.</p></div></header>
+          <p class="who"><strong>Role:</strong> Authorized payment deleter or Admin / Superadmin under the final rights model.</p>
+          <div class="dialog-stage"><section class="dialog-card compact" role="dialog" aria-modal="true" aria-labelledby="delete-title"><div class="dialog-head"><h3 id="delete-title">Delete payment OR000008?</h3></div><p class="dialog-copy">OR000008 for 10,000.00 will be marked inactive. It will no longer count toward Paid or Balance.</p><div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Delete Payment</button></div></section></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Initial focus is Cancel.</p><p class="callout"><strong>2</strong>Delete is soft-delete; active rows are excluded from totals.</p><p class="callout"><strong>3</strong>After success, close the dialog and refresh Paid and Balance.</p></div>
+          <p class="source-map"><strong>Fields:</strong> PAYMENT (orno, amount, transno, is_deleted, stamp); recalculation uses SALES, SALESDETAIL, PRICEHIST, and active PAYMENT rows.</p>
+        </section>
+        <p class="footer-note">Static wireframes only. This file does not implement application behavior or change application code.</p>
+      </main>
+    </div>
+  </div>
+  <script>
+    const tabs=Array.from(document.querySelectorAll(".screen-tab"));
+    const screens=Array.from(document.querySelectorAll(".screen"));
+    tabs.forEach((tab,index)=>{
+      tab.addEventListener("click",()=>{tabs.forEach(item=>item.setAttribute("aria-selected","false"));tabs.forEach(item=>item.setAttribute("tabindex","-1"));screens.forEach(screen=>screen.hidden=true);tab.setAttribute("aria-selected","true");tab.setAttribute("tabindex","0");document.getElementById(tab.getAttribute("aria-controls")).hidden=false});
+      tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();let next=index;if(event.key==="ArrowRight")next=(index+1)%tabs.length;if(event.key==="ArrowLeft")next=(index-1+tabs.length)%tabs.length;if(event.key==="Home")next=0;if(event.key==="End")next=tabs.length-1;tabs[next].focus();tabs[next].click()});
+    });
+  </script>
+</body>
+</html>

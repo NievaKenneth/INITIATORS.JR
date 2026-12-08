@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Low-fidelity Sales list, header, line-item, rights, and state wireframes for HOPE Inc. ERP.">
+  <title>HOPE Inc. ERP - Sales Wireframes</title>
+  <style>
+    :root {
+      --paper:#f2f2f2;--surface:#fff;--ink:#292929;--muted:#666;--line:#bdbdbd;
+      --soft-line:#dedede;--fill:#e8e8e8;--dark-fill:#d3d3d3;--sidebar:#dedede;
+      --focus:#333;font-family:Arial,Helvetica,sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{min-width:320px;min-height:100vh;margin:0;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.5}
+    button,input,select{font:inherit}
+    button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+    h1,h2,h3,p,dl,dd{margin:0}
+    h1{font-size:clamp(1.45rem,3vw,1.9rem);line-height:1.2}
+    h2{font-size:1.2rem} h3{font-size:1rem}
+    button{color:inherit}
+    .shell{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr)}
+    .sidebar{padding:24px 16px;background:var(--sidebar);border-right:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px;border-bottom:1px solid var(--line)}
+    .brand-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid #888;background:#f7f7f7;font-weight:700}
+    .brand-name{font-size:12px;font-weight:700;letter-spacing:.12em}
+    .brand-caption{display:block;color:var(--muted);font-size:11px}
+    .side-label{margin:22px 8px 8px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+    .side-nav{display:grid;gap:4px}
+    .side-link{min-height:38px;display:flex;align-items:center;gap:10px;padding:0 10px;border:1px solid transparent;color:#444;text-decoration:none}
+    .side-link.current{border-color:#999;background:#f7f7f7;color:#111;font-weight:700}
+    .main{min-width:0}
+    .topbar{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--line);background:var(--surface)}
+    .breadcrumbs{color:#444;font-size:13px}
+    .breadcrumbs span{margin:0 6px;color:#777}
+    .profile{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:12px}
+    .role-badge,.tag,.status-pill{padding:3px 8px;border:1px solid #999;background:var(--fill);font-size:11px;font-weight:700}
+    .content{width:min(1200px,100%);margin:0 auto;padding:28px clamp(16px,4vw,40px) 48px}
+    .page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
+    .eyebrow{margin-bottom:5px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    .page-heading p:last-child{margin-top:6px;color:#555}
+    .note{margin-bottom:18px;padding:11px 14px;border:1px solid var(--line);background:#f9f9f9;color:#444;font-size:12px}
+    .screen-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;padding:4px 2px 10px;border-bottom:1px solid var(--line)}
+    .screen-tab,.status-tab,.button,.mode-tab{min-height:38px;padding:7px 12px;border:1px solid #999;border-radius:2px;background:var(--surface);color:var(--ink);font-weight:600;cursor:pointer}
+    .screen-tab{min-height:40px}
+    .screen-tab[aria-selected=true],.status-tab[aria-pressed=true],.mode-tab[aria-pressed=true]{border-color:#333;background:var(--dark-fill);color:#111}
+    .screen-tab:disabled,.button:disabled{color:#777;background:#eee;cursor:not-allowed}
+    .screen{min-width:0}.screen[hidden],[hidden]{display:none!important}
+    .screen-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+    .screen-heading p{margin-top:4px;color:#555}
+    .who{margin-bottom:14px;color:#555;font-size:12px}.who strong{color:#222}
+    .toolbar,.table-card,.dialog-card,.empty-note,.detail-card{min-width:0;border:1px solid var(--line);background:var(--surface)}
+    .toolbar{display:grid;grid-template-columns:minmax(180px,1fr) repeat(2,minmax(130px,.7fr)) auto;align-items:end;gap:12px;margin-bottom:14px;padding:14px}
+    .field{display:grid;min-width:0;gap:5px;color:#333;font-size:12px;font-weight:700}
+    .input,.select{min-height:40px;min-width:0;width:100%;padding:8px 10px;border:1px solid #999;border-radius:2px;background:white;color:var(--ink)}
+    .input[readonly],.readonly{background:#eee;color:#555}
+    .button.primary{background:#d8d8d8;border-color:#555}.button.small{min-height:30px;padding:4px 9px;font-size:12px}
+    .button.danger{border-style:dashed}.button.subtle{background:#f5f5f5}
+    .status-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 12px}
+    .status-row-label{margin-right:4px;color:#555;font-size:12px;font-weight:700}
+    .status-tab{min-height:32px;padding:4px 10px;font-size:12px}
+    .table-card{overflow:hidden}.table-scroll{min-width:0;overflow-x:auto}
+    table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+    th{padding:9px 8px;border-bottom:1px solid #999;background:var(--fill);font-size:10px;letter-spacing:.035em;text-transform:uppercase;overflow-wrap:anywhere}
+    td{padding:9px 8px;border-bottom:1px solid var(--soft-line);vertical-align:middle;overflow-wrap:anywhere}
+    tbody tr:last-child td{border-bottom:0}tbody tr[data-status=Inactive]{color:#666;background:#f0f0f0}
+    .actions{display:flex;flex-wrap:wrap;gap:5px}.status-pill{display:inline-block;min-width:54px;text-align:center;font-size:10px}
+    .empty-note{padding:20px;color:#555;text-align:center}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .form-grid.single{grid-template-columns:minmax(0,1fr)}
+    .form-card{padding:18px}
+    .dialog-stage{min-height:180px;display:grid;place-items:center;padding:18px;border:1px dashed #aaa;background:#e9e9e9}
+    .dialog-card{width:min(560px,100%);padding:20px;box-shadow:0 8px 24px rgb(0 0 0 / 10%)}
+    .dialog-card.compact{width:min(460px,100%)}
+    .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--soft-line)}
+    .dialog-head p{margin-top:4px;color:#555;font-size:13px}
+    .dialog-form{display:grid;gap:13px;padding-top:16px}
+    .help,.error-sample{color:#555;font-size:11px;font-weight:400}.error-sample{padding:8px;border:1px dashed #777;background:#f4f4f4}
+    .dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--soft-line)}
+    .dialog-copy{margin-top:14px;color:#444;line-height:1.6}
+    .sample-warning{margin-top:12px;padding:9px 10px;border:1px dashed #777;background:#f4f4f4;color:#444;font-size:12px}
+    .count{color:#555;font-size:12px}.footer-note{margin-top:16px;color:#666;font-size:11px}
+    .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.detail-card{padding:16px}
+    .definition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .definition-grid dt{color:#666;font-size:11px;font-weight:700}.definition-grid dd{margin-top:2px;overflow-wrap:anywhere}
+    .callouts{display:grid;gap:8px;margin:14px 0;padding:12px 14px;border:1px solid var(--line);background:#fafafa}
+    .callout{font-size:12px;color:#444}.callout strong{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border:1px solid #777;border-radius:50%;background:#fff;font-size:10px}
+    .source-map{margin-top:14px;padding:10px 12px;border-left:3px solid #777;background:#f7f7f7;color:#555;font-size:12px}
+    .rights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .rights-card{padding:14px;border:1px solid var(--line);background:#fff}.rights-card h3{margin-bottom:8px}
+    .rights-card ul{margin:0;padding-left:18px;font-size:12px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:900px){.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:1fr}.sidebar{position:static;padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding-bottom:10px}.side-label,.side-nav{display:none}}
+    @media(max-width:600px){.topbar{align-items:flex-start;flex-direction:column}.profile{justify-content:flex-start}.content{padding:20px 14px 36px}.page-heading{align-items:flex-start;flex-direction:column}.screen-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.screen-tab{min-width:0;padding:7px 6px;font-size:12px}.toolbar,.form-grid,.mini-grid,.rights-grid{grid-template-columns:minmax(0,1fr)}.screen-heading{align-items:flex-start;flex-direction:column}.dialog-stage{min-height:0;padding:10px}.dialog-card{padding:15px}.dialog-actions .button{flex:1 1 auto}.definition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}th,td{padding:7px 5px;font-size:10px}.actions .button{flex:1 1 auto;padding-inline:5px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">H</span><span><span class="brand-name">HOPE INC.</span><span class="brand-caption">Enterprise workspace</span></span></div>
+      <p class="side-label">Modules</p>
+      <nav class="side-nav" aria-label="Workspace modules">
+        <a class="side-link" href="#overview">Overview</a>
+        <a class="side-link" href="#hr">Human Resources</a>
+        <a class="side-link" href="#customers">Customers</a>
+        <a class="side-link" href="#products">Products</a>
+        <a class="side-link current" href="#sales" aria-current="page">Sales</a>
+      </nav>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <p class="breadcrumbs">HOPE Inc. <span>/</span> Sales <span>/</span> Wireframes</p>
+        <div class="profile"><span>Jordan Lee</span><span class="role-badge">Admin / Superadmin</span><span class="tag">Wireframe</span></div>
+      </header>
+      <main class="content" id="overview">
+        <header class="page-heading">
+          <div><p class="eyebrow">Sales / S4-UIX-01</p><h1>Sales wireframes</h1><p>Low-fidelity screens for sale headers, line items, rights, and confirmation states.</p></div>
+          <span class="tag">S4-UIX-01</span>
+        </header>
+        <aside class="note" role="note"><strong>Wireframe note:</strong> No colors or production assets are required beyond the existing low-fi monochrome component treatment. Values are examples, not live records.</aside>
+
+        <div class="screen-tabs" role="tablist" aria-label="Sales wireframe screens">
+          <button class="screen-tab" id="tab-sales-admin" role="tab" aria-selected="true" aria-controls="screen-sales-admin" tabindex="0">Admin list</button>
+          <button class="screen-tab" id="tab-sales-user" role="tab" aria-selected="false" aria-controls="screen-sales-user" tabindex="-1">User list</button>
+          <button class="screen-tab" id="tab-sale-form" role="tab" aria-selected="false" aria-controls="screen-sale-form" tabindex="-1">Header form</button>
+          <button class="screen-tab" id="tab-sale-details" role="tab" aria-selected="false" aria-controls="screen-sale-details" tabindex="-1">Sale details</button>
+          <button class="screen-tab" id="tab-line-form" role="tab" aria-selected="false" aria-controls="screen-line-form" tabindex="-1">Line form</button>
+          <button class="screen-tab" id="tab-rights" role="tab" aria-selected="false" aria-controls="screen-rights" tabindex="-1">Rights variants</button>
+          <button class="screen-tab" id="tab-sales-states" role="tab" aria-selected="false" aria-controls="screen-sales-states" tabindex="-1">Validation / states</button>
+          <button class="screen-tab" id="tab-sales-delete" role="tab" aria-selected="false" aria-controls="screen-sales-delete" tabindex="-1">Delete dialog</button>
+        </div>
+
+        <section class="screen" id="screen-sales-admin" role="tabpanel" aria-labelledby="tab-sales-admin" tabindex="0">
+          <header class="screen-heading"><div><h2>Sales - Admin / Superadmin</h2><p>Search, status, audit, and permitted record actions.</p></div><button class="button primary" type="button">+ New Sale</button></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin · Status tabs and inactive records are included.</p>
+          <form class="toolbar" aria-label="Sales search and date filters">
+            <label class="field">Search<input class="input" type="search" placeholder="Transaction no, customer, or salesperson"></label>
+            <label class="field">From<input class="input" type="date"></label>
+            <label class="field">To<input class="input" type="date"></label>
+            <button class="button primary" type="button">Apply filters</button>
+          </form>
+          <div class="status-row" role="group" aria-label="Sales status filter"><span class="status-row-label">Status:</span><button class="status-tab" aria-pressed="true" type="button">Active (12)</button><button class="status-tab" aria-pressed="false" type="button">Inactive (3)</button><button class="status-tab" aria-pressed="false" type="button">All (15)</button></div>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Trans No</th><th>Date</th><th>Customer</th><th>Employee</th><th>Total</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead><tbody>
+            <tr><td>TR000012</td><td>2026-12-08</td><td>Globus Medical</td><td>John Smith</td><td>48,000.00</td><td><span class="status-pill">Active</span></td><td>ADD John Lee · 2026-12-08</td><td><div class="actions"><button class="button small">Details</button><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr>
+            <tr data-status="Inactive"><td>TR000011</td><td>2026-12-01</td><td>RF Industries</td><td>Maria Santos</td><td>8,750.00</td><td><span class="status-pill">Inactive</span></td><td>DELETE Maria Santos · 2026-12-02</td><td><div class="actions"><button class="button small">Details</button><button class="button small">Restore</button></div></td></tr>
+          </tbody></table></div></div>
+          <div class="callouts" aria-label="Numbered callouts"><p class="callout"><strong>1</strong>Search matches transaction number, customer name, or salesperson name.</p><p class="callout"><strong>2</strong>Admin status tabs show Active / Inactive / All with filtered counts.</p><p class="callout"><strong>3</strong>Deleted rows remain visible to Admin and expose Restore, not Delete.</p></div>
+          <p class="source-map"><strong>Table fields:</strong> SALES (transno, salesdate, custno, empno, is_deleted, stamp); CUSTOMER (custname); EMPLOYEE (firstname, lastname); SALESDETAIL and PRICEHIST contribute the displayed total.</p>
+        </section>
+
+        <section class="screen" id="screen-sales-user" role="tabpanel" aria-labelledby="tab-sales-user" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Sales - User</h2><p>Active-only list with rights-dependent controls.</p></div><button class="button primary" type="button">+ New Sale</button></header>
+          <p class="who"><strong>Role:</strong> User · No status tabs, Status, Stamp, inactive rows, or Restore. Example: all four rights are granted.</p>
+          <form class="toolbar" aria-label="User sales search and date filters"><label class="field">Search<input class="input" type="search" placeholder="Transaction no, customer, or salesperson"></label><label class="field">From<input class="input" type="date"></label><label class="field">To<input class="input" type="date"></label><button class="button primary" type="button">Apply filters</button></form>
+          <div class="table-card"><div class="table-scroll"><table><thead><tr><th>Trans No</th><th>Date</th><th>Customer</th><th>Employee</th><th>Total</th><th>Actions</th></tr></thead><tbody><tr><td>TR000012</td><td>2026-12-08</td><td>Globus Medical</td><td>John Smith</td><td>48,000.00</td><td><div class="actions"><button class="button small">Details</button><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr></tbody></table></div></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>The list reads only active sales for a User.</p><p class="callout"><strong>2</strong>New Sale appears only with <code>sales.sale.add</code>.</p><p class="callout"><strong>3</strong>Details appears only with <code>sales.saleDetail.view</code>.</p><p class="callout"><strong>4</strong>Delete appears only with <code>sales.sale.delete</code>; Edit/right behavior is shown in the Rights tab.</p></div>
+          <p class="source-map"><strong>Table fields:</strong> SALES (active transno, salesdate, custno, empno); SALESDETAIL + PRICEHIST for Total. CUSTOMER and EMPLOYEE supply display names.</p>
+        </section>
+
+        <section class="screen" id="screen-sale-form" role="tabpanel" aria-labelledby="tab-sale-form" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>New Sale / Edit Sale</h2><p>Header dialog used for both Add and Edit.</p></div></header>
+          <p class="who"><strong>Role:</strong> Authorized Admin / Superadmin or User with <code>sales.sale.add</code> / <code>sales.sale.edit</code>.</p>
+          <div class="dialog-stage"><section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="sale-form-title"><div class="dialog-head"><div><h3 id="sale-form-title">Edit Sale</h3><p>Update the sale header details.</p></div><button class="button small subtle" type="button">Close</button></div>
+            <form class="dialog-form"><label class="field">Transaction No<input class="input readonly" value="TR000012" readonly aria-readonly="true"></label><label class="field">Sales Date<input class="input" type="date" value="2026-12-08"></label><label class="field">Customer<select class="select"><option>Globus Medical</option></select></label><label class="field">Salesperson<select class="select"><option>John Smith</option></select></label><div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save</button></div></form>
+          </section></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>New Sale and Edit Sale use the same modal style. Edit is shown above with its existing Transaction No.</p><p class="callout"><strong>2</strong>Transaction No is read-only in both modes. In New Sale it shows "Assigned when saved."</p><p class="callout"><strong>3</strong>Sales Date is required and determines the PRICEHIST unit price for line items.</p><p class="callout"><strong>4</strong>Customer and Salesperson are active-record drop-down selections. Sale Details remains a separate page at <code>/sales/[transno]</code>.</p></div>
+          <p class="source-map"><strong>Table fields:</strong> SALES (transno, salesdate, custno, empno); CUSTOMER_ACTIVE (custno, custname); EMPLOYEE_ACTIVE (empno, firstname, lastname). PRICEHIST is used later by line-item pricing.</p>
+        </section>
+
+        <section class="screen" id="screen-sale-details" role="tabpanel" aria-labelledby="tab-sale-details" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Sale Details</h2><p>Header summary plus editable line items.</p></div><button class="button primary" type="button">+ Add Line</button></header>
+          <p class="who"><strong>Role:</strong> Admin / Superadmin or User with <code>sales.saleDetail.view</code>. Add / Edit / Delete buttons depend on separate rights.</p>
+          <section class="detail-card"><dl class="definition-grid"><div><dt>Transaction No</dt><dd>TR000012</dd></div><div><dt>Sales Date</dt><dd>2026-12-08</dd></div><div><dt>Customer</dt><dd>C0001 - Globus Medical</dd></div><div><dt>Salesperson</dt><dd>00001 - John Smith</dd></div></dl></section>
+          <div class="table-card" style="margin-top:14px"><div class="table-scroll"><table><thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Line Total</th><th>Actions</th></tr></thead><tbody><tr><td>AD0001 · Toshiba Canvio 1 TB</td><td>2</td><td>58.00</td><td>116.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr><tr><td>NB0001 · Dell Latitude</td><td>1</td><td>47,884.00</td><td>47,884.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr></tbody><tfoot><tr><td colspan="3"><strong>Grand Total</strong></td><td colspan="2"><strong>48,000.00</strong></td></tr></tfoot></table></div></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>The header summary is read-only on this screen.</p><p class="callout"><strong>2</strong>Line Unit Price is resolved from the latest active PRICEHIST row effective on or before Sales Date.</p><p class="callout"><strong>3</strong>Line Total = Quantity × unit price; Grand Total sums active lines.</p><p class="callout"><strong>4</strong>Hide the entire Actions column if neither line Edit nor Delete is granted.</p></div>
+          <p class="source-map"><strong>Table fields:</strong> SALES (transno, salesdate, custno, empno); SALESDETAIL (prodcode, quantity); PRICEHIST (prodcode, effdate, unitprice); PRODUCT (description, unit).</p>
+        </section>
+
+        <section class="screen" id="screen-line-form" role="tabpanel" aria-labelledby="tab-line-form" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Add / Edit Line Item</h2><p>Product and quantity entry; unit price is read-only.</p></div></header>
+          <p class="who"><strong>Role:</strong> User must have Detail View plus the matching Add or Edit right; Admin / Superadmin may manage lines unless the sale is inactive.</p>
+          <div class="dialog-stage"><section class="dialog-card compact" role="dialog" aria-modal="true" aria-labelledby="line-title"><div class="dialog-head"><div><h3 id="line-title">Add Line Item</h3><p>TR000012 · Sales Date 2026-12-08</p></div><button class="button small subtle" type="button">Close</button></div>
+            <form class="dialog-form"><label class="field">Product<select class="select"><option>AD0001 - Toshiba Canvio 1 TB</option></select></label><label class="field">Quantity<input class="input" type="number" min="1" step="1" value="10"></label><label class="field">Unit Price as of Sales Date<input class="input readonly" value="58.00" readonly aria-readonly="true"></label><div class="readonly" style="padding:10px;border:1px solid var(--soft-line);background:#f7f7f7"><strong>Line Total:</strong> 580.00</div><div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Save Line</button></div></form>
+          </section></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Add: Product is a drop-down. It contains only active products that are not already on this sale and have a price for the Sales Date.</p><p class="callout"><strong>2</strong>Edit: use a small dialog. Product is locked; only Quantity can change.</p><p class="callout"><strong>3</strong>Unit Price and Line Total are read-only and do not become editable fields.</p><p class="callout"><strong>4</strong>Quantity is a whole number with minimum 1.</p></div>
+          <p class="source-map"><strong>Table fields:</strong> SALESDETAIL (transno, prodcode, quantity); PRICEHIST (effdate, unitprice); PRODUCT_ACTIVE (prodcode, description, unit).</p>
+        </section>
+
+        <section class="screen" id="screen-rights" role="tabpanel" aria-labelledby="tab-rights" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Rights-based variants</h2><p>Unauthorized controls are hidden, not disabled.</p></div></header>
+          <div class="rights-grid">
+            <article class="rights-card"><h3>No Sale / Detail rights</h3><ul><li>No <code>+ New Sale</code>.</li><li>No Details link or Details access route content.</li><li>No Edit or Delete row buttons.</li><li>List remains active-only for a User.</li></ul></article>
+            <article class="rights-card"><h3>Add Sale only</h3><ul><li><code>+ New Sale</code> is shown.</li><li>No Edit or Delete row buttons unless separately granted.</li><li>Details is shown only with Detail View.</li></ul></article>
+            <article class="rights-card"><h3>Detail View + Add Line</h3><ul><li>Sale Details page is reachable.</li><li><code>+ Add Line</code> is shown.</li><li>Edit/Delete line actions remain hidden unless granted.</li></ul></article>
+            <article class="rights-card"><h3>Detail View + Edit Line</h3><ul><li>Quantity is editable in a small dialog.</li><li>Product remains locked.</li><li>Add/Delete buttons remain hidden unless granted.</li></ul></article>
+            <article class="rights-card"><h3>Detail View + Delete Line</h3><ul><li>Delete action is shown on each removable active line.</li><li>Add/Edit actions remain hidden unless granted.</li><li>Confirm-delete dialog is required.</li></ul></article>
+            <article class="rights-card"><h3>Admin / Superadmin</h3><ul><li>Bypass Sale and Sales Detail action-right checks.</li><li>See status tabs, Status, Stamp, inactive rows, and Restore.</li><li>Inactive sales and their lines are read-only.</li></ul></article>
+          </div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Sale rights: <code>sales.sale.add</code>, <code>sales.sale.edit</code>, <code>sales.sale.delete</code>.</p><p class="callout"><strong>2</strong>Detail rights: <code>sales.saleDetail.view</code>, <code>sales.saleDetail.add</code>, <code>sales.saleDetail.edit</code>, <code>sales.saleDetail.delete</code>.</p><p class="callout"><strong>3</strong>Server APIs remain authoritative; hidden controls are not authorization.</p></div>
+        </section>
+
+        <section class="screen" id="screen-sales-states" role="tabpanel" aria-labelledby="tab-sales-states" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Empty, validation, and blocked states</h2><p>State examples to verify layout and exact behavior.</p></div></header>
+          <div class="mini-grid">
+            <article class="detail-card"><h3>Empty Sales list</h3><div class="empty-note" style="margin-top:12px">No sales found.</div><p class="footer-note">User and Admin variants use the same text; only the table columns differ.</p></article>
+            <article class="detail-card"><h3>Empty line items</h3><div class="empty-note" style="margin-top:12px">No sale details yet.</div><p class="footer-note">Show <code>+ Add Line</code> only when Add Line is granted and the sale is active.</p></article>
+            <article class="detail-card"><h3>Missing header field</h3><label class="field" style="margin-top:12px">Customer<select class="select"><option>Select a customer</option></select><span class="error-sample" role="alert">Select a customer.</span></label></article>
+            <article class="detail-card"><h3>Quantity below 1</h3><label class="field" style="margin-top:12px">Quantity<input class="input" type="number" min="1" step="1" value="0"><span class="error-sample" role="alert">Quantity must be a whole number of at least 1.</span></label></article>
+            <article class="detail-card"><h3>Duplicate product</h3><label class="field" style="margin-top:12px">Product<select class="select"><option>AD0001 - Toshiba Canvio 1 TB</option></select><span class="error-sample" role="alert">Product is already on this sale.</span></label></article>
+            <article class="detail-card"><h3>Missing price for Sales Date</h3><div class="sample-warning" role="alert">Product must be active and have a price as of the sale date.</div><p class="footer-note">Exclude unavailable products from the Add Line drop-down.</p></article>
+          </div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Associate field errors with <code>aria-describedby</code>; set <code>aria-invalid="true"</code>.</p><p class="callout"><strong>2</strong>Quantity below 1 or any decimal quantity is invalid.</p><p class="callout"><strong>3</strong>The duplicate check applies to active rows on the same sale; restore of an inactive detail may reuse the key.</p></div>
+        </section>
+
+        <section class="screen" id="screen-sales-delete" role="tabpanel" aria-labelledby="tab-sales-delete" tabindex="-1" hidden>
+          <header class="screen-heading"><div><h2>Confirm Delete Sale / Line</h2><p>Soft-delete confirmation and blocked-delete state.</p></div></header>
+          <p class="who"><strong>Role:</strong> Authorized deleter only; Admin / Superadmin also see Restore.</p>
+          <div class="dialog-stage"><section class="dialog-card compact" role="dialog" aria-modal="true" aria-labelledby="delete-title"><div class="dialog-head"><h3 id="delete-title">Delete sale?</h3></div><p class="dialog-copy">TR000012 will be marked inactive. Active line items or payments must be removed first.</p><div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button primary" type="button">Delete Sale</button></div></section></div>
+          <div class="dialog-stage" style="margin-top:14px"><section class="dialog-card compact" role="dialog" aria-modal="true" aria-labelledby="blocked-title"><div class="dialog-head"><h3 id="blocked-title">Delete sale?</h3></div><p class="dialog-copy"><strong>Deletion blocked</strong><br>Remove the sale's line items and payments first.</p><div class="dialog-actions"><button class="button" type="button">Cancel</button><button class="button" type="button" disabled>Delete Sale</button></div></section></div>
+          <div class="callouts"><p class="callout"><strong>1</strong>Initial destructive dialog focus should be Cancel.</p><p class="callout"><strong>2</strong>A sale cannot be deleted while active line items or payments remain.</p><p class="callout"><strong>3</strong>For line delete, confirm <code>Delete AD0001 from this sale?</code> and refresh the total after success.</p></div>
+        </section>
+
+        <p class="footer-note">Static wireframes only. This file does not implement application behavior or change application code.</p>
+      </main>
+    </div>
+  </div>
+  <script>
+    const tabs = Array.from(document.querySelectorAll(".screen-tab"));
+    const screens = Array.from(document.querySelectorAll(".screen"));
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((item) => item.setAttribute("aria-selected", "false"));
+        tabs.forEach((item) => item.setAttribute("tabindex", "-1"));
+        screens.forEach((screen) => { screen.hidden = true; });
+        tab.setAttribute("aria-selected", "true");
+        tab.setAttribute("tabindex", "0");
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = false;
+      });
+      tab.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft","ArrowRight","Home","End"].includes(event.key)) return;
+        event.preventDefault();
+        let next = index;
+        if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+        if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = tabs.length - 1;
+        tabs[next].focus();
+        tabs[next].click();
+      });
+    });
+  </script>
+</body>
+</html>

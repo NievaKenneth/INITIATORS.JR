@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sprint 4 high-fidelity Hope Inc. ERP mockups for Sales, Payments, Balance, Reports, and Audit Log.">
+  <title>HOPE Inc. ERP — S4-UIX-04 Hi-Fi Mockups</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #173F35;
+      --sidebar: #142D27;
+      --green: #2F6B55;
+      --sage: #DCE8DF;
+      --ivory: #F7F5EE;
+      --gold: #C5A45B;
+      --ink: #202B26;
+      --border: #E3E8E1;
+      --white: #FFFFFF;
+      --red: #9B2820;
+      --font: Inter, "Segoe UI", Arial, sans-serif;
+      --shadow: 0 2px 10px rgb(20 45 39 / 5%);
+      --focus: 0 0 0 3px rgb(47 107 85 / 24%);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--ivory); color: var(--ink); font: 14px/1.55 var(--font); }
+    button, input, select { font: inherit; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--green); outline-offset: 2px; box-shadow: var(--focus);
+    }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    h1 { font-size: 32px; line-height: 1.2; }
+    h2 { font-size: 24px; line-height: 1.3; }
+    h3 { font-size: 18px; line-height: 1.4; }
+    a { color: var(--forest); }
+    .document { width: min(1440px, 100%); margin: auto; padding: 28px clamp(14px, 3vw, 40px) 56px; }
+    .document-header { margin-bottom: 20px; padding: 28px; border: 1px solid var(--border); border-radius: 16px; background: var(--white); box-shadow: var(--shadow); }
+    .eyebrow, .kicker { color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .document-header h1 { margin: 8px 0; color: var(--forest); }
+    .document-header p { max-width: 860px; color: #435149; }
+    .lead-note { margin-top: 16px; padding: 12px 14px; border-left: 4px solid var(--gold); border-radius: 0 8px 8px 0; background: var(--ivory); }
+    .screen-index { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 28px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); }
+    .screen-index a { padding: 7px 10px; border-radius: 6px; background: var(--sage); font-size: 12px; font-weight: 650; text-decoration: none; }
+    .mockup { margin: 28px 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--white); box-shadow: var(--shadow); scroll-margin-top: 20px; }
+    .mockup-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(110deg, var(--white), #f5f8f5); }
+    .mockup-header h2 { margin: 3px 0; color: var(--forest); }
+    .mockup-header p { color: #4b5851; }
+    .role { flex: 0 0 auto; padding: 5px 10px; border: 1px solid #b8cbbd; border-radius: 999px; background: var(--sage); color: var(--forest); font-size: 11px; font-weight: 700; }
+    .app-frame { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 300px; background: var(--ivory); }
+    .sidebar { padding: 22px 14px; background: var(--sidebar); color: var(--white); }
+    .brand { display: flex; align-items: center; gap: 10px; margin: 0 5px 20px; padding-bottom: 17px; border-bottom: 1px solid rgb(255 255 255 / 16%); }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: var(--gold); color: var(--sidebar); font-weight: 800; }
+    .brand strong { display: block; font-size: 12px; letter-spacing: .06em; }
+    .brand small { display: block; color: #d4dfd8; font-size: 10px; }
+    .nav-label { margin: 18px 8px 7px; color: #b9d1c2; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .nav-item { display: block; margin: 3px 0; padding: 8px 10px; border-radius: 6px; color: #f5f8f6; font-size: 12px; text-decoration: none; }
+    .nav-item.current { background: var(--green); box-shadow: inset 3px 0 var(--gold); font-weight: 700; }
+    .workspace { min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 10px 20px; border-bottom: 1px solid var(--border); background: var(--white); color: #48554e; font-size: 12px; }
+    .topbar .user { color: var(--forest); font-weight: 650; }
+    .view { padding: 22px; }
+    .page-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .page-title h3 { color: var(--forest); }
+    .page-title p { margin-top: 3px; color: #57645d; font-size: 12px; }
+    .button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 7px 13px; border: 1px solid var(--border); border-radius: 6px; background: var(--white); color: var(--forest); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .button.primary { border-color: var(--forest); background: var(--forest); color: var(--white); }
+    .button.soft { border-color: #bed0c2; background: var(--sage); }
+    .button.danger { border-color: #e7c9c6; color: var(--red); }
+    .button.small { min-height: 30px; padding: 4px 9px; font-size: 11px; }
+    .search-row, .filter-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 14px; padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); }
+    .field { display: grid; flex: 1 1 145px; min-width: 0; gap: 5px; color: var(--forest); font-size: 11px; font-weight: 700; }
+    .input, .select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid #cbd6cd; border-radius: 6px; background: var(--white); color: var(--ink); font-size: 12px; }
+    .input[readonly], .input:disabled { background: var(--ivory); color: #57645d; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
+    .tab { min-height: 34px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--white); color: var(--forest); font-size: 11px; font-weight: 700; }
+    .tab[aria-current="true"] { border-color: var(--green); background: var(--sage); }
+    .card { min-width: 0; margin-bottom: 14px; padding: 15px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); box-shadow: var(--shadow); }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: var(--forest); font-size: 13px; font-weight: 700; }
+    .table-wrap { min-width: 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--white); }
+    table { width: 100%; min-width: 620px; border-collapse: collapse; text-align: left; font-size: 11px; }
+    caption { padding: 8px 10px; color: #526058; text-align: left; }
+    th { padding: 10px; background: var(--sage); color: var(--forest); font-size: 10px; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
+    td { padding: 10px; border-top: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:nth-child(even) { background: #fbfcfa; }
+    .strong { color: var(--forest); font-weight: 700; }
+    .muted { color: #647169; }
+    .actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge { display: inline-flex; align-items: center; min-height: 23px; padding: 3px 8px; border: 1px solid #bed0c2; border-radius: 999px; background: var(--sage); color: var(--forest); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .badge.gold { border-color: #dfd0a6; background: #f8f1db; }
+    .badge.red { border-color: #e8c3bf; background: #fff3f1; color: var(--red); }
+    .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .summary { padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); }
+    .summary dt { color: #657269; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .summary dd { margin-top: 4px; color: var(--forest); font-size: 17px; font-weight: 750; }
+    .callouts { display: grid; gap: 7px; padding: 14px 18px; border-top: 1px solid var(--border); background: #fbfcfa; }
+    .callouts li { padding-left: 2px; color: #48554e; font-size: 11px; }
+    .callouts li::marker { color: var(--green); font-weight: 800; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .dialog-stage { display: grid; place-items: center; min-height: 300px; padding: 22px; background: #edf0ec; }
+    .dialog { width: min(100%, 560px); padding: 22px; border: 1px solid var(--border); border-radius: 16px; background: var(--white); box-shadow: 0 18px 48px rgb(20 45 39 / 18%); }
+    .dialog.compact { width: min(100%, 440px); }
+    .dialog-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 17px; padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+    .dialog-head h3 { color: var(--forest); }
+    .dialog-head p { margin-top: 3px; color: #647169; font-size: 12px; }
+    .dialog-fields { display: grid; gap: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .hint { margin-top: 5px; color: #5b685f; font-size: 10px; font-weight: 400; }
+    .error { margin-top: 4px; color: var(--red); font-size: 11px; font-weight: 650; }
+    .alert { padding: 11px 13px; border: 1px solid #e8c3bf; border-radius: 8px; background: #fff3f1; color: #7e211b; font-size: 12px; }
+    .empty { padding: 27px 15px; border: 1px dashed #c3cec5; border-radius: 10px; background: #fcfdfb; text-align: center; }
+    .empty h3 { margin-bottom: 5px; color: var(--forest); font-size: 14px; }
+    .empty p { color: #5a675f; font-size: 12px; }
+    .report-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .report-link { display: block; min-height: 96px; padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); color: inherit; text-decoration: none; box-shadow: var(--shadow); }
+    .report-link strong { display: block; color: var(--forest); font-size: 12px; }
+    .report-link span { display: block; margin-top: 5px; color: #5e6a62; font-size: 10px; }
+    .paper { min-height: 460px; padding: 30px; border: 1px solid #d5dad5; background: #fff; box-shadow: 0 8px 22px rgb(20 45 39 / 8%); color: #202720; }
+    .paper-head { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 15px; border-bottom: 2px solid var(--forest); }
+    .paper-head h3 { color: var(--forest); }
+    .paper-meta { color: #525c55; font-size: 10px; text-align: right; }
+    .paper-filter { margin: 14px 0; padding: 9px 11px; border: 1px solid var(--border); color: #49564e; font-size: 11px; }
+    .changed { background: #fbf3d9 !important; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .json-card { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fbfcfa; }
+    .json-card h3 { margin-bottom: 8px; color: var(--forest); font-size: 12px; }
+    .json-card pre { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; color: #3e4a43; font: 11px/1.55 Consolas, monospace; }
+    .message-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .message-card { padding: 13px; border: 1px solid var(--border); border-radius: 10px; background: var(--white); }
+    .message-card h3 { margin-bottom: 6px; color: var(--forest); font-size: 13px; }
+    .message-card p { color: #536158; font-size: 11px; }
+    .state-chip { display: inline-block; margin-bottom: 7px; padding: 3px 8px; border-radius: 999px; background: var(--sage); color: var(--forest); font-size: 10px; font-weight: 700; }
+    .footer { margin-top: 32px; color: #5b685f; font-size: 11px; }
+    @media (max-width: 900px) {
+      .app-frame { grid-template-columns: 1fr; }
+      .sidebar { padding: 12px 14px; }
+      .brand { margin-bottom: 0; padding-bottom: 0; border: 0; }
+      .nav-label, .nav-item { display: none; }
+      .report-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .document { padding: 12px 10px 32px; }
+      .document-header, .mockup-header { padding: 17px; }
+      .document-header h1 { font-size: 26px; }
+      .mockup-header, .page-title { flex-direction: column; }
+      .role { align-self: flex-start; }
+      .view { padding: 14px; }
+      .topbar { align-items: flex-start; flex-direction: column; padding: 10px 14px; }
+      .field-grid, .summary-grid, .report-cards, .message-board, .two-col { grid-template-columns: 1fr; }
+      .dialog-stage { padding: 10px; }
+      .dialog { padding: 16px; }
+      .dialog-actions { flex-wrap: wrap; }
+      .paper { min-height: 0; padding: 18px; }
+      .paper-head { flex-direction: column; }
+      .paper-meta { text-align: left; }
+      .screen-index a { flex: 1 1 130px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .document { width: 100%; padding: 0; }
+      .document-header, .screen-index, .mockup:not(#print-layout), .mockup-header, .footer { display: none !important; }
+      #print-layout { display: block !important; margin: 0; border: 0; box-shadow: none; }
+      #print-layout .app-frame, #print-layout .sidebar, #print-layout .topbar, #print-layout .callouts { display: none !important; }
+      #print-layout .view { padding: 0; }
+      #print-layout .paper { min-height: 0; padding: 0; border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="document">
+    <header class="document-header">
+      <p class="eyebrow">HOPE Inc. ERP · Sprint 4 · S4-UIX-04</p>
+      <h1>Sales, Payments, Balance, Reports &amp; Audit</h1>
+      <p>High-fidelity static mockups using UIX-01 tokens. The screen set follows the S4-UIX-01, S4-UIX-02, and S4-UIX-03 wireframes; examples are illustrative, not live records.</p>
+      <aside class="lead-note"><strong>Design boundary:</strong> No wireframe decisions are changed here. Rights-gated actions are omitted when the right is absent. Reports are read-only; audit access is Superadmin-only.</aside>
+    </header>
+
+    <nav class="screen-index" aria-label="Mockup screen index">
+      <a href="#sales-admin">1 · Sales Admin</a><a href="#sales-user">2 · Sales User</a>
+      <a href="#sale-modals">3 · Sale modals</a><a href="#sale-details">4 · Sale Details</a>
+      <a href="#line-dialogs">5 · Line dialogs</a><a href="#payments">6 · Payments</a>
+      <a href="#record-payment">7 · Record Payment</a><a href="#balances">8 · Balances</a>
+      <a href="#reports-home">9 · Reports home</a><a href="#top-customers">10 · Top Customers</a>
+      <a href="#job-history">11 · Job History</a><a href="#print-layout">12 · Print layout</a>
+      <a href="#audit-list">13 · Audit list</a><a href="#audit-details">14 · Audit details</a>
+      <a href="#states">15 · States</a>
+    </nav>
+
+    <section class="mockup" id="sales-admin">
+      <header class="mockup-header"><div><p class="kicker">Screen 1 · Sales list</p><h2>Sales — Admin view</h2><p>Status, stamp, and restore are visible to administrative roles.</p></div><span class="role">Admin / Superadmin</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Workspace</p><a class="nav-item current">Sales</a><a class="nav-item">Reports</a><p class="nav-label">Administration</p><a class="nav-item">Audit Log</a></aside>
+        <div class="workspace"><header class="topbar"><span>Home / Sales</span><span class="user">Maria Santos · Admin</span></header><div class="view">
+          <div class="page-title"><div><h3>Sales</h3><p>Search sales transactions and manage permitted actions.</p></div><button class="button primary">+ New Sale</button></div>
+          <div class="search-row"><label class="field">Search<input class="input" type="search" placeholder="Transaction no, customer, or salesperson"></label><label class="field">From date<input class="input" type="date" value="2026-12-01"></label><label class="field">To date<input class="input" type="date" value="2026-12-31"></label><button class="button soft">Apply filters</button></div>
+          <div class="tabs" aria-label="Sales status"><button class="tab">Active · 12</button><button class="tab">Inactive · 3</button><button class="tab" aria-current="true">All · 15</button></div>
+          <div class="table-wrap"><table><caption>Sales transactions · example data</caption><thead><tr><th>Trans No</th><th>Date</th><th>Customer</th><th>Employee</th><th>Total</th><th>Status</th><th>Stamp</th><th>Actions</th></tr></thead><tbody>
+            <tr><td class="strong">TR000012</td><td>2026-12-08</td><td>Globus Medical</td><td>John Smith</td><td>48,000.00</td><td><span class="badge">Active</span></td><td class="muted">ADD · M. Santos · Dec 8</td><td><div class="actions"><button class="button small">Details</button><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr>
+            <tr><td class="strong">TR000011</td><td>2026-12-01</td><td>RF Industries</td><td>Maria Santos</td><td>8,750.00</td><td><span class="badge red">Inactive</span></td><td class="muted">DELETE · M. Santos · Dec 2</td><td><div class="actions"><button class="button small">Details</button><button class="button small soft">Restore</button></div></td></tr>
+          </tbody></table></div>
+        </div></div>
+      </div>
+      <ol class="callouts"><li>Search and date filters narrow transaction rows.</li><li>Active / Inactive / All tabs show filtered counts; inactive rows show Restore in place of Delete.</li><li>Details and Edit are separate actions; Total is computed from detail quantities and historical prices.</li></ol>
+    </section>
+
+    <section class="mockup" id="sales-user">
+      <header class="mockup-header"><div><p class="kicker">Screen 2 · Sales list</p><h2>Sales — User view</h2><p>Active rows only; administrative metadata is not exposed.</p></div><span class="role">User · example rights granted</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Workspace</p><a class="nav-item current">Sales</a><a class="nav-item">Reports</a></aside>
+        <div class="workspace"><header class="topbar"><span>Home / Sales</span><span class="user">Jordan Lee · User</span></header><div class="view">
+          <div class="page-title"><div><h3>Sales</h3><p>Active transactions available to your account.</p></div><button class="button primary">+ New Sale</button></div>
+          <div class="search-row"><label class="field">Search<input class="input" type="search" placeholder="Transaction no, customer, or salesperson"></label><label class="field">From date<input class="input" type="date"></label><label class="field">To date<input class="input" type="date"></label><button class="button soft">Apply filters</button></div>
+          <div class="table-wrap"><table><caption>Active sales · example data</caption><thead><tr><th>Trans No</th><th>Date</th><th>Customer</th><th>Employee</th><th>Total</th><th>Actions</th></tr></thead><tbody><tr><td class="strong">TR000012</td><td>2026-12-08</td><td>Globus Medical</td><td>John Smith</td><td>48,000.00</td><td><div class="actions"><button class="button small">Details</button><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr></tbody></table></div>
+        </div></div>
+      </div>
+      <ol class="callouts"><li>Only active sales are listed; no status tabs, Status, Stamp, or Restore.</li><li>New Sale, Details, Edit, and Delete are independently hidden when the matching right is absent.</li></ol>
+    </section>
+
+    <section class="mockup" id="sale-modals">
+      <header class="mockup-header"><div><p class="kicker">Screen 3 · Sale header</p><h2>New Sale / Edit Sale dialogs</h2><p>Same modal pattern, with a locked transaction number in Edit.</p></div><span class="role">Authorized Admin / Superadmin / User</span></header>
+      <div class="two-col" style="padding:18px">
+        <div class="dialog-stage"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-sale-title"><header class="dialog-head"><div><h3 id="new-sale-title">New Sale</h3><p>Enter the transaction header details.</p></div><span class="badge">Add right</span></header><div class="dialog-fields">
+          <label class="field">Transaction No<input class="input" readonly value="Assigned when saved"></label>
+          <div class="field-grid"><label class="field">Sales Date<input class="input" type="date" value="2026-12-08"></label><label class="field">Customer<select class="select"><option>Select a customer</option><option>Globus Medical</option></select></label></div>
+          <label class="field">Salesperson<select class="select"><option>Select a salesperson</option><option>John Smith</option></select></label>
+        </div><footer class="dialog-actions"><button class="button">Cancel</button><button class="button primary">Save Sale</button></footer></section></div>
+        <div class="dialog-stage"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="edit-sale-title"><header class="dialog-head"><div><h3 id="edit-sale-title">Edit Sale</h3><p>Update the transaction header details.</p></div><span class="badge">Edit right</span></header><div class="dialog-fields">
+          <label class="field">Transaction No<input class="input" readonly value="TR000012"></label>
+          <div class="field-grid"><label class="field">Sales Date<input class="input" type="date" value="2026-12-08"></label><label class="field">Customer<select class="select"><option>Globus Medical</option></select></label></div>
+          <label class="field">Salesperson<select class="select"><option>John Smith</option></select></label>
+        </div><footer class="dialog-actions"><button class="button">Cancel</button><button class="button primary">Save Changes</button></footer></section></div>
+      </div>
+      <ol class="callouts"><li>New Sale and Edit Sale use matching modals; Transaction No is read-only and server-assigned.</li><li>Sales Date, Customer, and Salesperson are header values. Sale Details remains a separate page at <code>/sales/[transno]</code>.</li></ol>
+    </section>
+
+    <section class="mockup" id="sale-details">
+      <header class="mockup-header"><div><p class="kicker">Screen 4 · Sale Details</p><h2>Sale Details — TR000012</h2><p>Dedicated transaction page with line items, calculated total, and payment panel entry.</p></div><span class="role">Admin / Superadmin or User with Detail View</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Workspace</p><a class="nav-item current">Sales</a></aside><div class="workspace"><header class="topbar"><span>Home / Sales / TR000012</span><span class="user">Maria Santos · Admin</span></header><div class="view">
+        <div class="page-title"><div><h3>Sale Details</h3><p>Transaction TR000012 · 2026-12-08</p></div><div class="actions"><button class="button">Back to Sales</button><button class="button primary">+ Add Line</button></div></div>
+        <dl class="summary-grid"><div class="summary"><dt>Customer</dt><dd style="font-size:13px">C0001 · Globus Medical</dd></div><div class="summary"><dt>Salesperson</dt><dd style="font-size:13px">00001 · John Smith</dd></div><div class="summary"><dt>Sales Date</dt><dd style="font-size:13px">Dec 8, 2026</dd></div><div class="summary"><dt>Grand Total</dt><dd>48,000.00</dd></div></dl>
+        <div class="card"><div class="card-title"><span>Line items</span><span class="badge">3 products</span></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Line Total</th><th>Actions</th></tr></thead><tbody><tr><td><span class="strong">NB0001</span> · Dell Latitude</td><td>2</td><td>20,000.00</td><td>40,000.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr><tr><td><span class="strong">AD0001</span> · Toshiba Canvio</td><td>4</td><td>2,000.00</td><td>8,000.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr></tbody><tfoot><tr><td colspan="3" class="strong" style="text-align:right">Grand Total</td><td class="strong">48,000.00</td><td></td></tr></tfoot></table></div></div>
+        <div class="card"><div class="card-title"><span>Payments &amp; balance</span><a href="#payments">Open payment panel →</a></div><p class="muted" style="font-size:12px">Total 48,000.00 · Paid 20,000.00 · Balance 28,000.00</p></div>
+      </div></div></div>
+      <ol class="callouts"><li>Summary identifies the sale and customer; line Total values and grand Total use the historical unit price effective on the sales date.</li><li>Add / Edit / Delete Line controls are independently rights-gated; the payment panel is linked from this page.</li></ol>
+    </section>
+
+    <section class="mockup" id="line-dialogs">
+      <header class="mockup-header"><div><p class="kicker">Screen 5 · Sale line items</p><h2>Add Line / Edit Line dialogs</h2><p>Add selects a product; Edit locks the product and pricing values.</p></div><span class="role">Authorized Add / Edit rights</span></header>
+      <div class="two-col" style="padding:18px">
+        <div class="dialog-stage"><section class="dialog compact" role="dialog" aria-modal="true" aria-labelledby="add-line-title"><header class="dialog-head"><div><h3 id="add-line-title">Add Line</h3><p>Sale TR000012 · 2026-12-08</p></div></header><div class="dialog-fields">
+          <label class="field">Product<select class="select"><option>Select a product</option><option>NB0001 · Dell Latitude</option></select></label>
+          <div class="field-grid"><label class="field">Quantity<input class="input" type="number" min="1" step="1" value="2"></label><label class="field">Unit Price<input class="input" readonly value="20,000.00"></label></div>
+          <div class="summary"><dt>Line Total</dt><dd>40,000.00</dd><p class="hint">Unit price as of sales date</p></div>
+        </div><footer class="dialog-actions"><button class="button">Cancel</button><button class="button primary">Add Line</button></footer></section></div>
+        <div class="dialog-stage"><section class="dialog compact" role="dialog" aria-modal="true" aria-labelledby="edit-line-title"><header class="dialog-head"><div><h3 id="edit-line-title">Edit Line</h3><p>Sale TR000012</p></div></header><div class="dialog-fields">
+          <label class="field">Product<input class="input" readonly value="NB0001 · Dell Latitude"></label>
+          <label class="field">Quantity<input class="input" type="number" min="1" step="1" value="2"></label>
+          <div class="field-grid"><label class="field">Unit Price<input class="input" readonly value="20,000.00"></label><div class="summary"><dt>Line Total</dt><dd>40,000.00</dd></div></div>
+        </div><footer class="dialog-actions"><button class="button">Cancel</button><button class="button primary">Save Changes</button></footer></section></div>
+      </div>
+      <ol class="callouts"><li>Add permits choosing an eligible product and quantity; unit price is read-only and date-based.</li><li>Edit is a compact dialog: only whole-number Quantity (minimum 1) changes; Product, Unit Price, and Line Total are read-only.</li></ol>
+    </section>
+
+    <section class="mockup" id="payments">
+      <header class="mockup-header"><div><p class="kicker">Screen 6 · Payments</p><h2>Payments for TR000012</h2><p>Sale summary and active payment history.</p></div><span class="role">Admin / Superadmin or authorized User</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Workspace</p><a class="nav-item current">Sales</a><a class="nav-item">Payments</a></aside><div class="workspace"><header class="topbar"><span>Home / Sales / TR000012 / Payments</span><span class="user">Maria Santos · Admin</span></header><div class="view">
+        <div class="page-title"><div><h3>Payments</h3><p>TR000012 · Dec 8, 2026 · Globus Medical</p></div><button class="button primary">+ Record Payment</button></div>
+        <dl class="summary-grid"><div class="summary"><dt>Total</dt><dd>48,000.00</dd></div><div class="summary"><dt>Paid</dt><dd>20,000.00</dd></div><div class="summary"><dt>Balance</dt><dd>28,000.00</dd></div><div class="summary"><dt>Payment status</dt><dd><span class="badge gold">Partially paid</span></dd></div></dl>
+        <div class="table-wrap"><table><caption>Active payments for TR000012</caption><thead><tr><th>OR No</th><th>Pay Date</th><th>Amount</th><th>Actions</th></tr></thead><tbody><tr><td class="strong">OR000008</td><td>2026-12-08</td><td>10,000.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr><tr><td class="strong">OR000007</td><td>2026-12-01</td><td>10,000.00</td><td><div class="actions"><button class="button small">Edit</button><button class="button small danger">Delete</button></div></td></tr></tbody><tfoot><tr><td colspan="2" class="strong">Total paid</td><td class="strong">20,000.00</td><td></td></tr></tfoot></table></div>
+      </div></div></div>
+      <ol class="callouts"><li>Total is derived from SALESDETAIL and PRICEHIST; Paid sums active PAYMENT rows only.</li><li>Record Payment is hidden when its right is absent or the sale is fully paid; Edit and Delete are separately hidden by their rights.</li></ol>
+    </section>
+
+    <section class="mockup" id="record-payment">
+      <header class="mockup-header"><div><p class="kicker">Screen 7 · Payment entry</p><h2>Record Payment dialog</h2><p>Read-only receipt/sale identifiers and a live balance hint.</p></div><span class="role">Authorized Add right</span></header>
+      <div class="dialog-stage"><section class="dialog compact" role="dialog" aria-modal="true" aria-labelledby="payment-title"><header class="dialog-head"><div><h3 id="payment-title">Record Payment</h3><p>TR000012 · Globus Medical</p></div><button class="button small">Close</button></header><div class="dialog-fields">
+        <label class="field">OR No<input class="input" readonly value="Assigned when saved"></label>
+        <label class="field">Pay Date<input class="input" type="date" value="2026-12-08"></label>
+        <label class="field">Amount<input class="input" inputmode="decimal" value="5,000.00"><span class="hint">Balance due: 28,000.00</span></label>
+        <label class="field">Trans No<input class="input" readonly value="TR000012"></label>
+      </div><footer class="dialog-actions"><button class="button">Cancel</button><button class="button primary">Save Payment</button></footer></section></div>
+      <ol class="callouts"><li>OR No is assigned on save; Trans No is read-only.</li><li>Balance due is a hint, not a stored PAYMENT field. Save and Cancel follow the S4-UIX-02 dialog specification.</li></ol>
+    </section>
+
+    <section class="mockup" id="balances">
+      <header class="mockup-header"><div><p class="kicker">Screen 8 · Balance views</p><h2>Balance by transaction and by customer</h2><p>Computed balances with a drill-down to sale payments.</p></div><span class="role">Admin / Superadmin / authorized User</span></header>
+      <div class="two-col" style="padding:18px">
+        <section class="card"><div class="card-title"><span>Balance by transaction</span><span class="badge">Admin sample</span></div><div class="table-wrap"><table><thead><tr><th>Trans No</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody><tr><td class="strong">TR000012</td><td>Dec 8</td><td>Globus Medical</td><td>48,000</td><td>20,000</td><td>28,000</td><td><span class="badge gold">Partially paid</span></td></tr><tr><td class="strong">TR000011</td><td>Dec 1</td><td>RF Industries</td><td>8,750</td><td>8,750</td><td>0</td><td><span class="badge">Paid</span></td></tr></tbody></table></div><p class="hint">Admin view adds Status tabs, Status and Stamp columns; deleted rows can be restored. User view is active-only.</p></section>
+        <section class="card"><div class="card-title"><span>Balance by customer</span><span class="badge">Customer summary</span></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Total Sales</th><th>Total Paid</th><th>Balance</th></tr></thead><tbody><tr><td><a href="#balances">C0001 · Globus Medical</a></td><td>96,000.00</td><td>68,000.00</td><td class="strong">28,000.00</td></tr><tr><td><a href="#balances">C0002 · RF Industries</a></td><td>42,100.00</td><td>42,100.00</td><td>0.00</td></tr></tbody></table></div><p class="hint">Select a customer row to open that customer's transactions.</p></section>
+      </div>
+      <ol class="callouts"><li>Transaction statuses are Unpaid, Partially paid, or Paid; totals exclude soft-deleted payment rows.</li><li>Customer totals aggregate transaction balances. Selecting a customer drills into the customer's transactions.</li></ol>
+    </section>
+
+    <section class="mockup" id="reports-home">
+      <header class="mockup-header"><div><p class="kicker">Screen 9 · Reports home</p><h2>Reports — Admin and User</h2><p>Admin sees all seven report cards; User sees only granted reports.</p></div><span class="role">Admin / Superadmin / User with report rights</span></header>
+      <div class="two-col" style="padding:18px">
+        <section class="card"><div class="card-title"><span>Admin / Superadmin</span><span class="badge">All reports</span></div><div class="report-cards">
+          <a class="report-link" href="#top-customers"><strong>Top Customers</strong><span>Ranked sales by customer</span></a><a class="report-link" href="#top-customers"><strong>Top Products</strong><span>Quantity and sales amount</span></a><a class="report-link" href="#top-customers"><strong>Top Sales</strong><span>Highest-value transactions</span></a><a class="report-link" href="#top-customers"><strong>Product Master List</strong><span>Active products and current price</span></a><a class="report-link" href="#job-history"><strong>Active Employees</strong><span>Employees without separation date</span></a><a class="report-link" href="#job-history"><strong>All Employees</strong><span>Active and separated employees</span></a><a class="report-link" href="#job-history"><strong>Employee Job History</strong><span>Selected employee's history</span></a>
+        </div></section>
+        <section class="card"><div class="card-title"><span>User · granted subset</span><span class="badge">3 rights</span></div><div class="report-cards">
+          <a class="report-link" href="#top-customers"><strong>Top Customers</strong><span>Granted report</span></a><a class="report-link" href="#top-customers"><strong>Product Master List</strong><span>Granted report</span></a><a class="report-link" href="#job-history"><strong>Employee Job History</strong><span>Granted report</span></a>
+        </div><div class="empty" style="margin-top:12px"><h3>No reports granted</h3><p>You do not have access to any reports.</p></div></section>
+      </div>
+      <ol class="callouts"><li>Cards navigate to read-only report views; the User sees only individually granted reports.</li><li>The no-rights empty state replaces the card grid when no report access is assigned.</li></ol>
+    </section>
+
+    <section class="mockup" id="top-customers">
+      <header class="mockup-header"><div><p class="kicker">Screen 10 · Ranked reports</p><h2>Top Customers</h2><p>Sample filtered report; Top Products and Top Sales use the same filter and table shell.</p></div><span class="role">Admin / Superadmin or User with report right</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Workspace</p><a class="nav-item">Sales</a><a class="nav-item current">Reports</a></aside><div class="workspace"><header class="topbar"><span>Home / Reports / Top Customers</span><span class="user">Jordan Lee · User</span></header><div class="view">
+        <div class="page-title"><div><h3>Top Customers</h3><p>Ranked by total sales in the selected date range.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></div>
+        <div class="filter-row"><label class="field">From date<input class="input" type="date" value="2026-12-01"></label><label class="field">To date<input class="input" type="date" value="2026-12-31"></label><label class="field">Top N<input class="input" type="number" min="1" max="100" step="1" value="10"></label><button class="button soft">Run report</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Rank</th><th>Cust No</th><th>Customer Name</th><th>Total Sales</th></tr></thead><tbody><tr><td>1</td><td>C0001</td><td>Globus Medical</td><td>58,750.00</td></tr><tr><td>2</td><td>C0002</td><td>RF Industries</td><td>42,100.00</td></tr><tr><td>3</td><td>C0003</td><td>RF Parts</td><td>18,200.00</td></tr></tbody></table></div>
+        <p class="hint">Top Products columns: Rank, Prod Code, Description, Qty Sold, Sales Amount. Top Sales columns: Rank, Trans No, Date, Customer, Employee, Total.</p>
+      </div></div></div>
+      <ol class="callouts"><li>From and To dates plus integer Top N filter the read-only result; report controls are not part of print output.</li><li>Top Products and Top Sales share this page structure with their respective wireframe columns.</li></ol>
+    </section>
+
+    <section class="mockup" id="job-history">
+      <header class="mockup-header"><div><p class="kicker">Screen 11 · Employee report sample</p><h2>Employee Job History</h2><p>Employee selector and read-only job history results.</p></div><span class="role">Admin / Superadmin or User with report right</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Workspace</p><a class="nav-item current">Reports</a></aside><div class="workspace"><header class="topbar"><span>Home / Reports / Employee Job History</span><span class="user">Maria Santos · Admin</span></header><div class="view">
+        <div class="page-title"><div><h3>Employee Job History</h3><p>Choose an employee to review effective-dated records.</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></div>
+        <div class="filter-row"><label class="field">Employee<select class="select"><option>00001 · John Smith</option></select></label><button class="button soft">Run report</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Eff Date</th><th>Job</th><th>Department</th><th>Salary</th></tr></thead><tbody><tr><td>2010-12-01</td><td>PR2 · Programmer 2</td><td>IT · Information Tech</td><td>50,000.00</td></tr><tr><td>2010-05-11</td><td>PR1 · Programmer 1</td><td>IT · Information Tech</td><td>48,000.00</td></tr></tbody></table></div>
+      </div></div></div>
+      <ol class="callouts"><li>Employee Job History uses the employee picker and chronological records with salary where the applicable access permits it.</li><li>The other employee reports share the read-only report shell: Active Employees has no separation date filter; All Employees includes active/separated badge and separation date.</li></ol>
+    </section>
+
+    <section class="mockup" id="print-layout">
+      <header class="mockup-header"><div><p class="kicker">Screen 12 · Print / Save as PDF</p><h2>Report paper layout</h2><p>Print view contains report content only; no sidebar or interactive controls.</p></div><span class="role">Authorized report viewer</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><a class="nav-item current">Reports</a></aside><div class="workspace"><header class="topbar"><span>Home / Reports / Top Customers</span><span class="user">Jordan Lee · User</span></header><div class="view">
+        <div class="page-title"><div><h3>Top Customers</h3><p>Web view toolbar example</p></div><div class="actions"><button class="button">Print</button><button class="button primary">Save as PDF</button></div></div>
+        <article class="paper"><header class="paper-head"><div><p class="kicker">HOPE, INC. · SALES REPORT</p><h3>Top Customers</h3></div><div class="paper-meta">Generated: December 31, 2026 · 4:30 PM<br>Generated by: Jordan Lee<br>Page 1 of 1</div></header><div class="paper-filter"><strong>Filters:</strong> From Dec 1, 2026 · To Dec 31, 2026 · Top 10</div><table><thead><tr><th>Rank</th><th>Cust No</th><th>Customer Name</th><th>Total Sales</th></tr></thead><tbody><tr><td>1</td><td>C0001</td><td>Globus Medical</td><td>58,750.00</td></tr><tr><td>2</td><td>C0002</td><td>RF Industries</td><td>42,100.00</td></tr></tbody></table></article>
+      </div></div></div>
+      <ol class="callouts"><li>Paper includes report title, selected filters, generated time and user, and page numbering.</li><li>Print and Save as PDF controls are screen-only; print styling removes navigation, toolbar, and unrelated panels.</li></ol>
+    </section>
+
+    <section class="mockup" id="audit-list">
+      <header class="mockup-header"><div><p class="kicker">Screen 13 · Audit log</p><h2>Audit Log — Superadmin</h2><p>Append-only change history with filters and paginated results.</p></div><span class="role">Superadmin only</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Administration</p><a class="nav-item current">Audit Log</a></aside><div class="workspace"><header class="topbar"><span>Home / Administration / Audit Log</span><span class="user">Alex Rivera · Superadmin</span></header><div class="view">
+        <div class="page-title"><div><h3>Audit Log</h3><p>Review recorded changes · timestamps in Asia/Manila.</p></div><span class="badge">Append-only</span></div>
+        <div class="filter-row"><label class="field">Table<select class="select"><option>All tables</option><option>sales</option><option>payment</option></select></label><label class="field">Action<select class="select"><option>All actions</option><option>EDIT</option><option>DELETE</option></select></label><label class="field">User (action_by)<input class="input" type="search" placeholder="Name or user identifier"></label><label class="field">From<input class="input" type="date"></label><label class="field">To<input class="input" type="date"></label><label class="field">Record key<input class="input" type="search" placeholder="Search key"></label><button class="button soft">Apply filters</button></div>
+        <div class="table-wrap"><table><thead><tr><th>When</th><th>User</th><th>Table</th><th>Action</th><th>Record key</th><th>Details</th></tr></thead><tbody><tr><td>Dec 8, 2026 · 4:20 PM</td><td>Maria Santos</td><td>salesdetail</td><td><span class="badge gold">EDIT</span></td><td>TR000012 / NB0001</td><td><a href="#audit-details">View details</a></td></tr><tr><td>Dec 8, 2026 · 3:55 PM</td><td>Jordan Lee</td><td>payment</td><td><span class="badge red">DELETE</span></td><td>OR000006</td><td><a href="#audit-details">View details</a></td></tr></tbody></table></div>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="muted">Showing 1–25 of 126</span><div class="actions"><button class="button small">Previous</button><span class="badge">Page 1 of 6</span><button class="button small">Next</button></div></div>
+      </div></div></div>
+      <ol class="callouts"><li>Filters narrow the audit stream by table, action, actor, date range, and record key.</li><li>Action values are ADD / EDIT / DELETE / RESTORE. Only Superadmin sees the menu and route.</li><li>Audit rows page at 25 in the current app; selecting details expands the record comparison.</li></ol>
+    </section>
+
+    <section class="mockup" id="audit-details">
+      <header class="mockup-header"><div><p class="kicker">Screen 14 · Audit details</p><h2>Audit event details</h2><p>Old and new values side by side, with changed fields called out.</p></div><span class="role">Superadmin only</span></header>
+      <div class="app-frame"><aside class="sidebar"><div class="brand"><span class="brand-mark">H</span><span><strong>HOPE, INC.</strong><small>Enterprise workspace</small></span></div><p class="nav-label">Administration</p><a class="nav-item current">Audit Log</a></aside><div class="workspace"><header class="topbar"><span>Home / Administration / Audit Log / Details</span><span class="user">Alex Rivera · Superadmin</span></header><div class="view">
+        <div class="page-title"><div><h3>Event 00841 · EDIT</h3><p>salesdetail · TR000012 / NB0001 · Dec 8, 2026, 4:20 PM</p></div><button class="button">Back to results</button></div>
+        <div class="two-col"><section class="json-card"><h3>Old values</h3><pre>{
+  "prodcode": "NB0001",
+  "quantity": 1,
+  "unitprice": 20000.00
+}</pre></section><section class="json-card"><h3>New values</h3><pre>{
+  "prodcode": "NB0001",
+  "quantity": <mark class="changed">2</mark>,
+  "unitprice": 20000.00
+}</pre></section></div>
+        <div class="alert" style="margin-top:12px">Changed field: quantity · Old: 1 · New: 2</div>
+      </div></div></div>
+      <ol class="callouts"><li>Field comparison aligns old/new values; changed fields use both a label and a visible highlight.</li><li>Large JSON values should remain readable through wrapping and bounded scrolling without losing the field label.</li></ol>
+    </section>
+
+    <section class="mockup" id="states">
+      <header class="mockup-header"><div><p class="kicker">Screen 15 · State board</p><h2>Empty, loading, error, validation, delete, and rights states</h2><p>Compact state treatments for the screens above.</p></div><span class="role">Role and right dependent</span></header>
+      <div class="view">
+        <div class="message-board">
+          <article class="message-card"><span class="state-chip">Empty list</span><h3>No sales found</h3><p>No transactions match the current search and filters.</p></article>
+          <article class="message-card"><span class="state-chip">Empty lines</span><h3>No sale details yet</h3><p>Add a line item to calculate the sale total.</p></article>
+          <article class="message-card"><span class="state-chip">Empty payments</span><h3>No payments recorded yet</h3><p>Record a payment to update Paid and Balance.</p></article>
+          <article class="message-card"><span class="state-chip">Loading</span><h3>Loading report…</h3><p>Keep the report title and filters visible; announce progress to assistive technology.</p></article>
+          <article class="message-card"><span class="state-chip">Validation</span><h3>Review highlighted fields</h3><p>Required: “Enter a valid sales date.” Quantity: “Quantity must be a whole number of at least 1.” Duplicate: “This product is already on this sale.”</p></article>
+          <article class="message-card"><span class="state-chip">Payment validation</span><h3>Payment could not be saved</h3><p>“Enter a payment date.” “Enter an amount greater than 0.” “Amount cannot exceed the balance due.”</p></article>
+          <article class="message-card"><span class="state-chip">Confirm delete</span><h3>Delete this sale line?</h3><p>This line will be removed from the sale. Cancel · Delete line</p></article>
+          <article class="message-card"><span class="state-chip">No right</span><h3>Report unavailable</h3><p>“You do not have the right to open this report.” Hide the card and block direct access.</p></article>
+          <article class="message-card"><span class="state-chip">No audit right</span><h3>Access denied</h3><p>Audit Log menu is not shown to Admin or User. A direct URL is denied.</p></article>
+          <article class="message-card"><span class="state-chip">Confirm delete</span><h3>Delete payment OR000008?</h3><p>The payment will be marked inactive. Cancel · Delete payment</p></article>
+          <article class="message-card"><span class="state-chip">Fully paid</span><h3>Sale fully paid</h3><p>Record Payment is hidden; status badge reads Paid.</p></article>
+          <article class="message-card"><span class="state-chip">Rights variant</span><h3>Actions omitted</h3><p>Without Add, Edit, Delete, or Detail View right, hide the associated control rather than disabling it.</p></article>
+        </div>
+      </div>
+      <ol class="callouts"><li>Each message is paired with an explicit state label, not represented by color alone.</li><li>Rights states hide controls and protect direct routes; do not reveal a disabled action as a substitute.</li></ol>
+    </section>
+
+    <p class="footer">Static visual reference only. See <code>design/handoff/S4-UIX-04-handoff-notes.md</code> for fields, rights, exact messages, accessibility, print behavior, and verified design-to-app gaps.</p>
+  </main>
+</body>
+</html>

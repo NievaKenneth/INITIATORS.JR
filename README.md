@@ -5,7 +5,7 @@
 1. Install dependencies with `npm install`.
 2. Copy `.env.example` to `.env.local`.
 3. Replace the sample values with the HOPE Inc. Supabase project URL and anon key.
-4. Run `npm run dev` and open [http://localhost:3000](http://localhost:3000).
+4. Run `npm run dev` and open [http://127.0.0.1:3000/](http://127.0.0.1:3000/).
 
 The Supabase URL and anon key are validated when a Supabase client is created.
 The browser and server clients are available from `src/lib/supabase/client.ts`

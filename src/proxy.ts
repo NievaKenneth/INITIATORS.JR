@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/lib/supabase/env";
-import { getRecoverySessionStatus } from "@/lib/supabase/recovery";
+import {
+  getRecoverySessionStatus,
+  recoverySessionCookieName,
+} from "@/lib/supabase/recovery";
 
 const noStore = "no-store, max-age=0, must-revalidate";
 
@@ -146,7 +149,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const { isRecoverySession, error: claimsError } =
-    await getRecoverySessionStatus(supabase);
+    await getRecoverySessionStatus(
+      supabase,
+      request.cookies.get(recoverySessionCookieName)?.value,
+    );
   if (claimsError) {
     console.error("Unable to verify the current Supabase session in proxy.", {
       code: claimsError.name,

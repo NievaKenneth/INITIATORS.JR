@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { getRecoverySessionStatus } from "@/lib/supabase/recovery";
+import {
+  getRecoverySessionStatus,
+  recoverySessionCookieName,
+} from "@/lib/supabase/recovery";
 
 type PasswordField = "password" | "confirmPassword";
 type PasswordErrors = Partial<Record<PasswordField, string>>;
@@ -72,7 +76,10 @@ export async function POST(request: Request) {
   }
 
   const { isRecoverySession, error: claimsError } =
-    await getRecoverySessionStatus(supabase);
+    await getRecoverySessionStatus(
+      supabase,
+      (await cookies()).get(recoverySessionCookieName)?.value,
+    );
   if (claimsError) {
     console.error("Unable to validate the password recovery session.");
     return jsonResponse({ message: invalidSessionMessage }, 401);
@@ -94,11 +101,30 @@ export async function POST(request: Request) {
   const { error: signOutError } = await supabase.auth.signOut();
   if (signOutError) {
     console.error("Unable to sign out after password reset.");
-    return jsonResponse(
+    const response = jsonResponse(
       { message: "Password updated, but sign out failed. Please sign out and sign in again." },
       500,
     );
+    response.cookies.set(recoverySessionCookieName, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: new URL(request.url).protocol === "https:",
+      path: "/",
+      maxAge: 0,
+    });
+    return response;
   }
 
-  return jsonResponse({ redirectTo: "/login?passwordUpdated=1" }, 200);
+  const response = jsonResponse(
+    { redirectTo: "/login?passwordUpdated=1" },
+    200,
+  );
+  response.cookies.set(recoverySessionCookieName, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: new URL(request.url).protocol === "https:",
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
 }

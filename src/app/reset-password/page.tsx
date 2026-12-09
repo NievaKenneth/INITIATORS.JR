@@ -1,12 +1,18 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { getRecoverySessionStatus } from "@/lib/supabase/recovery";
+import {
+  getRecoverySessionStatus,
+  recoverySessionCookieName,
+} from "@/lib/supabase/recovery";
 import ResetPasswordForm from "./ResetPasswordForm";
 
 type ResetPasswordPageProps = {
-  searchParams: Promise<{ error?: string | string[] }>;
+  searchParams: Promise<{
+    error?: string | string[];
+  }>;
 };
 
 export default function ResetPasswordPage({
@@ -37,17 +43,35 @@ async function ResetPasswordPageContent({
     data: { user },
     error: userError,
   } = await supabase.auth.getUser();
+  const cookieStore = await cookies();
   const { isRecoverySession, error: claimsError } = user
-    ? await getRecoverySessionStatus(supabase)
+    ? await getRecoverySessionStatus(
+        supabase,
+        cookieStore.get(recoverySessionCookieName)?.value,
+      )
     : { isRecoverySession: false, error: null };
+  const supabaseError =
+    userError?.name === "AuthSessionMissingError"
+      ? claimsError
+      : userError ?? claimsError;
+  if (supabaseError) {
+    console.error("Unable to verify the password recovery session.", {
+      code: supabaseError.code ?? supabaseError.name,
+      message: supabaseError.message,
+    });
+  }
 
-  if (
-    params.error === "invalid" ||
-    userError ||
-    !user ||
-    claimsError ||
-    !isRecoverySession
-  ) {
+  const linkErrorMessage =
+    params.error === "invalid" || supabaseError
+      ? "This reset link is invalid or has expired. Request a new link."
+      : params.error === "invalid_request" ||
+          params.error === "confirmation_failed" ||
+          !user ||
+          !isRecoverySession
+        ? "Open a valid password reset link in this browser to continue."
+        : null;
+
+  if (linkErrorMessage) {
     return (
       <main className="min-h-screen bg-hope-ivory px-4 py-8 font-[Inter,_Segoe_UI,_Arial,sans-serif] text-hope-ink sm:px-6 sm:py-12">
         <section className="mx-auto w-full max-w-[480px] rounded-[10px] border border-hope-border bg-white p-6 shadow-[0_2px_10px_rgb(20_45_39_/_5%)] sm:p-8">
@@ -59,7 +83,7 @@ async function ResetPasswordPageContent({
             id="reset-link-error"
             role="alert"
           >
-            This reset link is invalid or has expired. Request a new link.
+            {linkErrorMessage}
           </p>
           <p className="mt-4 text-sm">
             <Link

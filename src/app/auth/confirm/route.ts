@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { getSupabaseConfig } from "@/lib/supabase/env";
+import {
+  createRecoverySessionCookieValue,
+  recoverySessionCookieName,
+} from "@/lib/supabase/recovery";
 
 type ConfirmationType = "email" | "recovery" | "invite";
 type ConfirmationPath = "/login" | "/reset-password";
@@ -27,14 +31,17 @@ function redirectTo(
   status: 303 | 307 = 307,
   cookieWriters: ResponseCookieWriter[] = [],
 ) {
-  const response = NextResponse.redirect(new URL(path, requestUrl), status);
+  const response = new NextResponse(null, {
+    status,
+    headers: { Location: path },
+  });
   cookieWriters.forEach((writeCookie) => writeCookie(response));
   response.headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
   return response;
 }
 
-function failurePath() {
-  return "/reset-password?error=invalid";
+function failurePath(error: "invalid" | "invalid_request" | "confirmation_failed") {
+  return `/reset-password?error=${error}`;
 }
 
 function getErrorCodeOrName(error: unknown) {
@@ -53,8 +60,17 @@ function getErrorCodeOrName(error: unknown) {
   return "unknown";
 }
 
-function logConfirmationFailure(codeOrName: string) {
-  console.error("Supabase confirmation failed.", codeOrName);
+function logConfirmationFailure(error: unknown) {
+  const codeOrName = getErrorCodeOrName(error);
+  const message =
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+      ? error.message
+      : undefined;
+
+  console.error("Supabase confirmation failed.", { codeOrName, message });
 }
 
 function getConfirmationCredential(
@@ -218,8 +234,8 @@ export async function GET(request: Request) {
 
   const credential = getConfirmationCredential(tokenHash, code);
   if (!credential || !isConfirmationPath(requestedNext)) {
-    logConfirmationFailure("invalid_request");
-    return redirectTo(requestUrl, failurePath());
+    logConfirmationFailure({ code: "invalid_request" });
+    return redirectTo(requestUrl, failurePath("invalid_request"));
   }
 
   const type = resolveConfirmationType(
@@ -228,8 +244,8 @@ export async function GET(request: Request) {
     requestedNext,
   );
   if (!type) {
-    logConfirmationFailure("invalid_request");
-    return redirectTo(requestUrl, failurePath());
+    logConfirmationFailure({ code: "invalid_request" });
+    return redirectTo(requestUrl, failurePath("invalid_request"));
   }
 
   return confirmationPage(credential, type, requestedNext);
@@ -242,8 +258,8 @@ export async function POST(request: Request) {
   try {
     formData = await request.formData();
   } catch {
-    logConfirmationFailure("invalid_request");
-    return redirectTo(requestUrl, failurePath(), 303);
+    logConfirmationFailure({ code: "invalid_request" });
+    return redirectTo(requestUrl, failurePath("invalid_request"), 303);
   }
 
   const tokenHash = formData.get("token_hash");
@@ -253,8 +269,8 @@ export async function POST(request: Request) {
 
   const credential = getConfirmationCredential(tokenHash, code);
   if (!credential || !isConfirmationPath(requestedNext)) {
-    logConfirmationFailure("invalid_request");
-    return redirectTo(requestUrl, failurePath(), 303);
+    logConfirmationFailure({ code: "invalid_request" });
+    return redirectTo(requestUrl, failurePath("invalid_request"), 303);
   }
 
   const type = resolveConfirmationType(
@@ -263,15 +279,15 @@ export async function POST(request: Request) {
     requestedNext,
   );
   if (!type) {
-    logConfirmationFailure("invalid_request");
-    return redirectTo(requestUrl, failurePath(), 303);
+    logConfirmationFailure({ code: "invalid_request" });
+    return redirectTo(requestUrl, failurePath("invalid_request"), 303);
   }
 
   const cookieWriters: ResponseCookieWriter[] = [];
 
   try {
     const supabase = await createConfirmationClient(cookieWriters);
-    const { error } =
+    const { data, error } =
       typeof credential.code === "string"
         ? await supabase.auth.exchangeCodeForSession(credential.code)
         : await supabase.auth.verifyOtp({
@@ -280,22 +296,66 @@ export async function POST(request: Request) {
           });
 
     if (error) {
-      logConfirmationFailure(getErrorCodeOrName(error));
+      logConfirmationFailure(error);
       return redirectTo(
         requestUrl,
-        failurePath(),
+        failurePath("invalid"),
         303,
         cookieWriters,
+      );
+    }
+
+    if (type === "recovery") {
+      if (!data.session) {
+        logConfirmationFailure({
+          code: "missing_recovery_session",
+          message: "Supabase returned no session for the recovery link.",
+        });
+        return redirectTo(
+          requestUrl,
+          failurePath("confirmation_failed"),
+          303,
+          cookieWriters,
+        );
+      }
+
+      const { data: claimsData, error: claimsError } =
+        await supabase.auth.getClaims();
+      const sessionId = claimsData?.claims?.session_id;
+      if (claimsError || typeof sessionId !== "string") {
+        logConfirmationFailure(
+          claimsError ?? {
+            code: "missing_session_id",
+            message: "Supabase returned no session ID for the recovery link.",
+          },
+        );
+        return redirectTo(
+          requestUrl,
+          failurePath("confirmation_failed"),
+          303,
+          cookieWriters,
+        );
+      }
+
+      const proof = createRecoverySessionCookieValue(sessionId);
+      cookieWriters.push((response) =>
+        response.cookies.set(recoverySessionCookieName, proof, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure: requestUrl.protocol === "https:",
+          path: "/",
+          maxAge: 60 * 60,
+        }),
       );
     }
 
     if (type === "email") {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) {
-        logConfirmationFailure(getErrorCodeOrName(signOutError));
+        logConfirmationFailure(signOutError);
         return redirectTo(
           requestUrl,
-          failurePath(),
+          failurePath("confirmation_failed"),
           303,
           cookieWriters,
         );
@@ -316,10 +376,10 @@ export async function POST(request: Request) {
       cookieWriters,
     );
   } catch (error) {
-    logConfirmationFailure(getErrorCodeOrName(error));
+    logConfirmationFailure(error);
     return redirectTo(
       requestUrl,
-      failurePath(),
+      failurePath("confirmation_failed"),
       303,
       cookieWriters,
     );
